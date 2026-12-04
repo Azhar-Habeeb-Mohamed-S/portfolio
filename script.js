@@ -9,6 +9,10 @@
 (() => {
   "use strict";
 
+  // Interim: keep the second Misc work in the source but hide it from the page.
+  const secondMiscWork = document.querySelectorAll(".miscs > .misc")[1];
+  if (secondMiscWork) secondMiscWork.hidden = true;
+
   /**
    * Lifecycle registry. Every timer and listener is registered here so it can
    * be suspended when the page is unloaded and resumed when the page is
