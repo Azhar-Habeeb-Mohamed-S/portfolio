@@ -7,6 +7,7 @@ const publicFiles = [
   "index.html",
   "styles.css",
   "fonts.css",
+  "responsive-spacing.css",
   "script.js",
   "supabase-config.js",
   "elevenlabs-loader.js",
