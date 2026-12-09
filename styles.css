@@ -1149,9 +1149,15 @@ a.link:hover {
    14. Like button - directly under the note copy in the note column
    (replaces the three per-project like buttons)
    -------------------------------------------------------------------------- */
-/* Heart + counter. Plain text button, no pill or border, like the original.
-   It lives inside the note column, so it inherits the note's left edge; the
-   top margin leaves one blank line between the placeholders and the heart. */
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 24px;
+  white-space: normal;
+}
+
+/* Heart + counter. Plain text button, no pill or border, like the original. */
 .like-button {
   display: inline-flex;
   width: max-content;
