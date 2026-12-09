@@ -1,4 +1,4 @@
-/* Responsive footer spacing and mobile layout fixes. */
+/* Responsive spacing and layout corrections. */
 .timezone__right > .rt--note > .copy {
   line-height: 24px !important;
 }
@@ -8,12 +8,12 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
-  margin-top: 48px !important;
+  margin-top: 48px;
   white-space: normal;
 }
 
 .like-button {
-  margin-top: 48px !important;
+  margin-top: 48px;
 }
 
 @media (min-width: 600px) and (max-width: 1199.98px) {
@@ -21,265 +21,298 @@
     line-height: 20px !important;
   }
 
-  .footer-links {
-    margin-top: 40px !important;
+  .footer-links,
+  .like-button {
+    margin-top: 40px;
   }
 
-  .like-button {
-    margin-top: 40px !important;
+  .info__main {
+    gap: 20px !important;
   }
 }
 
 @media (max-width: 599.98px) {
-  /* The desktop layout relies on 1px flex bases and min-content sizing.
-     Reset those constraints on mobile; otherwise long text can force the
-     flex items wider than the viewport even when their parent is 100% wide. */
-  html,
-  body,
-  #main,
-  .site,
-  .works,
-  .projects,
-  .side-projects,
-  .miscs,
-  .info,
-  .testimonials,
-  .timezone {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  .site {
-    align-items: stretch;
-    overflow-x: clip;
-  }
-
-  body {
-    overflow-x: clip;
-  }
-
-  * {
-    min-width: 0;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-  }
-
-  /* Override fixed 1px desktop flex widths and prevent intrinsic content
-     sizing from expanding rows beyond the available mobile width. */
-  .intro__left,
-  .intro__right,
-  .intro__row,
-  .info__label,
-  .info__right,
-  .info__inner,
-  .info__main,
-  .testimonials__label,
-  .testimonials__right,
-  .timezone__label,
-  .timezone__right,
-  .timezone__inner,
-  .project,
-  .project__content,
-  .project__meta,
-  .project__info,
-  .project__info-row,
-  .misc__content,
-  .misc__top,
-  .misc__row,
-  .misc__cover-col,
-  .testimonial,
-  .rt,
-  .rt--bio,
-  .rt--body,
-  .rt--quote,
-  .rt--year,
-  .rt--meta,
-  .rt--title,
-  .rt--attribution,
-  .rt--lists {
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  elevenlabs-convai {
-    max-width: calc(100vw - 16px);
-  }
-
-  .spacer {
-    height: 24vh;
-  }
-
   .timezone__right > .rt--note > .copy {
     line-height: 16px !important;
   }
 
-  .timezone__right > .rt--note {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    align-items: flex-start;
-    width: 100%;
-    white-space: normal;
-  }
-
-  .footer-links {
-    margin-top: 24px !important;
-  }
-
-  .like-button {
-    margin-top: 24px !important;
-  }
-
-  .like-icon {
-    width: 16px !important;
-    min-width: 16px;
-    height: 16px !important;
-    flex: 0 0 16px;
-    aspect-ratio: 1 / 1;
-  }
-
-  /* Intro: readable label column and a flexible bio column. */
-  .intro {
-    align-items: flex-start;
-  }
-
-  .intro__left {
-    flex: 0 0 30%;
-  }
-
-  .intro__right {
-    flex: 1 1 70%;
-  }
-
-  .intro__row {
-    flex: 1 1 auto;
-  }
-
-  .intro__row .rt--bio {
-    flex: 1 1 auto;
-    width: auto;
-  }
-
-  .intro__row .rt--year:not(.rt--year-mobile) {
-    display: none;
-  }
-
-  .intro__row .rt--year-mobile {
-    display: block;
-    flex: none;
-    width: auto;
-  }
-
-  /* Project cards: one full-width card per row, including side projects. */
-  .project-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 24px;
-  }
-
-  .project {
-    flex: none;
-    width: 100%;
-  }
-
-  .project__inner,
-  .project--side .project__inner {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    padding-right: 8px;
-    padding-left: 8px;
-  }
-
-  .project__content,
-  .project--side .project__content {
-    flex: none;
-    width: 100%;
-  }
-
-  .project__media,
-  .project__media--side {
-    flex: none;
-    width: 100%;
-  }
-
-  .video {
-    width: 100%;
-    height: 100%;
-  }
-
-  .project--side .project__meta {
-    justify-content: space-between;
-  }
-
+  /* Restore the original mobile stacking/layout rules. */
   .side-projects__title,
   .miscs__title {
     display: flex;
   }
 
-  /* Misc content is laid out in split desktop columns in the base stylesheet. */
-  .misc__inner {
+  .intro {
     flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-  }
-
-  .misc__content,
-  .misc__row,
-  .misc__cover-col {
-    flex: none;
-    width: 100%;
-  }
-
-  .misc__cover-col {
+    justify-content: flex-start;
     gap: 16px;
+    padding: 0 8px 64px;
   }
 
-  .misc__cover {
+  .intro__left,
+  .intro__right,
+  .intro__row,
+  .rt--bio,
+  .info__label,
+  .info__right,
+  .rt--lists,
+  .testimonials__label,
+  .testimonials__right,
+  .rt--quote,
+  .rt--attribution,
+  .timezone__label,
+  .timezone__right {
     flex: none;
     width: 100%;
-    aspect-ratio: 16 / 10;
   }
 
-  /* Keep quote text readable while keeping attribution inside the row. */
+  .intro__right {
+    gap: 10px;
+  }
+
+  .intro__row,
   .testimonial {
+    flex-direction: column;
+    justify-content: flex-start;
     gap: 16px;
   }
 
-  .testimonial .rt--quote {
-    flex: 1 1 0;
-    width: auto;
+  .rt--year {
+    display: none;
   }
 
-  .testimonial .rt--attribution {
-    flex: 0 1 35%;
-    width: auto;
+  .rt--year-mobile {
+    display: block;
+    flex: none;
+    width: 25%;
+  }
+
+  .works {
+    gap: 64px;
+  }
+
+  .projects {
+    order: 0;
+    gap: 32px;
+  }
+
+  .side-projects {
+    order: 1;
+    gap: 16px;
+  }
+
+  .miscs {
+    order: 2;
+    gap: 16px;
+    padding: 0 0 48px;
+  }
+
+  .misc {
+    order: 1;
+  }
+
+  .miscs__title {
+    order: 0;
+  }
+
+  .info {
+    scroll-margin-top: 40px;
   }
 
   .info__row {
-    width: 100%;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 32px 8px 24px;
   }
 
-  .info__right,
-  .info__inner,
+  .info__inner {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 24px;
+  }
+
   .info__main,
-  .rt--lists,
-  .testimonials__right,
-  .timezone__right,
+  .timezone__datetime {
+    flex: none;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .testimonials {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 32px;
+    padding: 0 8px 64px;
+  }
+
+  .testimonials__list,
   .timezone__inner {
+    gap: 24px;
+  }
+
+  .timezone {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 32px 8px 128px;
+  }
+
+  .timezone__right {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .timezone__inner,
+  .timezone__right > .rt--note {
     flex: none;
     width: 100%;
   }
 
-  .info__label,
-  .testimonials__label,
-  .timezone__label {
-    flex: none;
-    width: 30%;
+  .timezone__inner {
+    gap: 16px;
   }
 
-  .clock {
-    width: 112px;
+  .timezone__clock-col {
+    flex: none;
+    width: 35%;
+  }
+
+  .rt--note {
+    white-space: pre-wrap;
+    word-break: break-word;
+    word-wrap: break-word;
+    width: 100%;
+  }
+
+  .project--side .rt--title,
+  .misc .rt--title,
+  .project--side .project__year {
+    display: none;
+  }
+
+  .project__inner {
+    padding: 0 8px;
+  }
+
+  .project__content {
+    justify-content: flex-start;
+    gap: 16px;
+  }
+
+  .project__media {
+    aspect-ratio: 0.831111;
+  }
+
+  .project__meta,
+  .project__info-row {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+
+  .project__year,
+  .project__info,
+  .rt--body,
+  .rt--meta {
+    flex: none;
+    width: 100%;
+  }
+
+  .project--side .project__inner {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 0 8px 16px;
+  }
+
+  .project--side .project__content {
+    gap: 16px;
+  }
+
+  .project__top {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 32px;
+  }
+
+  .project__media--side {
+    aspect-ratio: 0.831111;
+    flex: none;
+    width: 100%;
+  }
+
+  .project--side .project__meta {
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .project--side .project__info {
+    gap: 32px;
+  }
+
+  .project--side .project__info-row {
+    gap: 16px;
+  }
+
+  .rt--body,
+  .rt--meta {
+    flex: none;
+    width: 100%;
+  }
+
+  .misc__inner {
+    flex-direction: column;
+    padding: 0 8px 16px;
+  }
+
+  .misc__content {
+    width: 100%;
+  }
+
+  .misc__top {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .misc__row {
+    flex-direction: column;
+    flex: none;
+    justify-content: flex-start;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .misc__cover-col {
+    flex: none;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .misc__cover {
+    aspect-ratio: 0.831111;
+  }
+
+  .misc__cover-img {
+    flex: 1 0 0;
+    width: 1px;
+    height: 100%;
+  }
+
+  .footer-links {
+    gap: 0;
+    margin-top: 24px;
+  }
+
+  .like-button {
+    margin-top: 24px;
+  }
+
+  .like-icon {
+    width: 16px;
+    min-width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    aspect-ratio: 1 / 1;
   }
 }
