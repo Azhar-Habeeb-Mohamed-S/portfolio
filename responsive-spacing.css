@@ -31,21 +31,75 @@
 }
 
 @media (max-width: 599.98px) {
+  /* The desktop layout relies on 1px flex bases and min-content sizing.
+     Reset those constraints on mobile; otherwise long text can force the
+     flex items wider than the viewport even when their parent is 100% wide. */
   html,
   body,
   #main,
-  .site {
+  .site,
+  .works,
+  .projects,
+  .side-projects,
+  .miscs,
+  .info,
+  .testimonials,
+  .timezone {
     width: 100%;
+    min-width: 0;
     max-width: 100%;
   }
 
+  .site {
+    align-items: stretch;
+    overflow-x: clip;
+  }
+
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   * {
+    min-width: 0;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+  }
+
+  /* Override fixed 1px desktop flex widths and prevent intrinsic content
+     sizing from expanding rows beyond the available mobile width. */
+  .intro__left,
+  .intro__right,
+  .intro__row,
+  .info__label,
+  .info__right,
+  .info__inner,
+  .info__main,
+  .testimonials__label,
+  .testimonials__right,
+  .timezone__label,
+  .timezone__right,
+  .timezone__inner,
+  .project,
+  .project__content,
+  .project__meta,
+  .project__info,
+  .project__info-row,
+  .misc__content,
+  .misc__top,
+  .misc__row,
+  .misc__cover-col,
+  .testimonial,
+  .rt,
+  .rt--bio,
+  .rt--body,
+  .rt--quote,
+  .rt--year,
+  .rt--meta,
+  .rt--title,
+  .rt--attribution,
+  .rt--lists {
+    min-width: 0;
+    max-width: 100%;
   }
 
   elevenlabs-convai {
@@ -62,8 +116,10 @@
 
   .timezone__right > .rt--note {
     display: flex;
+    flex: none;
     flex-direction: column;
     align-items: flex-start;
+    width: 100%;
     white-space: normal;
   }
 
@@ -83,7 +139,7 @@
     aspect-ratio: 1 / 1;
   }
 
-  /* Keep the introduction readable instead of squeezing it into two narrow columns. */
+  /* Intro: readable label column and a flexible bio column. */
   .intro {
     align-items: flex-start;
   }
@@ -93,11 +149,11 @@
   }
 
   .intro__right {
-    flex: 0 0 70%;
+    flex: 1 1 70%;
   }
 
   .intro__row {
-    width: 100%;
+    flex: 1 1 auto;
   }
 
   .intro__row .rt--bio {
@@ -112,9 +168,10 @@
   .intro__row .rt--year-mobile {
     display: block;
     flex: none;
+    width: auto;
   }
 
-  /* Stack all work cards and make their media fill the viewport width. */
+  /* Project cards: one full-width card per row, including side projects. */
   .project-row {
     flex-direction: column;
     align-items: stretch;
@@ -130,16 +187,26 @@
   .project--side .project__inner {
     flex-direction: column;
     align-items: stretch;
+    width: 100%;
+    padding-right: 8px;
+    padding-left: 8px;
   }
 
   .project__content,
   .project--side .project__content {
+    flex: none;
     width: 100%;
   }
 
   .project__media,
   .project__media--side {
+    flex: none;
     width: 100%;
+  }
+
+  .video {
+    width: 100%;
+    height: 100%;
   }
 
   .project--side .project__meta {
@@ -151,10 +218,11 @@
     display: flex;
   }
 
-  /* Convert misc rows from desktop split columns to a clean mobile stack. */
+  /* Misc content is laid out in split desktop columns in the base stylesheet. */
   .misc__inner {
     flex-direction: column;
     align-items: stretch;
+    width: 100%;
   }
 
   .misc__content,
@@ -169,29 +237,46 @@
   }
 
   .misc__cover {
+    flex: none;
     width: 100%;
     aspect-ratio: 16 / 10;
   }
 
-  /* Prevent testimonial label/content and footer columns from overflowing. */
+  /* Keep quote text readable while keeping attribution inside the row. */
   .testimonial {
     gap: 16px;
   }
 
   .testimonial .rt--quote {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     width: auto;
   }
 
   .testimonial .rt--attribution {
-    flex: 0 0 35%;
+    flex: 0 1 35%;
     width: auto;
+  }
+
+  .info__row {
+    width: 100%;
+  }
+
+  .info__right,
+  .info__inner,
+  .info__main,
+  .rt--lists,
+  .testimonials__right,
+  .timezone__right,
+  .timezone__inner {
+    flex: none;
+    width: 100%;
   }
 
   .info__label,
   .testimonials__label,
   .timezone__label {
-    min-width: 30%;
+    flex: none;
+    width: 30%;
   }
 
   .clock {
