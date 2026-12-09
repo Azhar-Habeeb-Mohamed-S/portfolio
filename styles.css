@@ -1,6 +1,4 @@
-/* ==========================================================================
-   Azhar - portfolio site
-   ========================================================================== */
+/* Consolidated Azhar portfolio stylesheet. */
 :root {
   --bg: #fff;
   --label: #888;
@@ -26,37 +24,12 @@ body {
   line-height: 1.5em;
 }
 
-button {
-  appearance: none;
-  -webkit-appearance: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
+button { appearance: none; -webkit-appearance: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, h4, h5, h6, p, figure { margin: 0; }
 img, video { display: block; max-width: 100%; }
 a { color: inherit; }
 
-.copy, .label {
-  margin: 0;
-  font-family: var(--font);
-  font-size: 1rem;
-  font-style: normal;
-  font-weight: 500;
-  letter-spacing: 0.0094em;
-  line-height: 1.5em;
-  text-align: start;
-  font-feature-settings: "blwf" on, "cv09" on, "cv03" on, "cv04" on, "cv11" on;
-  --paragraph-spacing: 20px;
-}
+.copy, .label { margin: 0; font-family: var(--font); font-size: 1rem; font-style: normal; font-weight: 500; letter-spacing: 0.0094em; line-height: 1.5em; text-align: start; font-feature-settings: "blwf" on, "cv09" on, "cv03" on, "cv04" on, "cv11" on; --paragraph-spacing: 20px; }
 .copy { color: var(--copy); }
 .label { color: var(--label); }
 .copy + .copy { margin-top: var(--paragraph-spacing); }
@@ -74,7 +47,6 @@ a.link:hover { color: var(--label); }
 
 .site { display: flex; flex-flow: column; place-content: center flex-start; align-items: center; gap: 0; width: auto; height: min-content; padding: 0; position: relative; overflow: clip; background: var(--bg); min-height: 100vh; }
 .spacer { display: flex; flex-flow: column; place-content: center flex-start; align-items: center; gap: 0; flex: none; width: 100%; height: 48vh; padding: 0; position: relative; overflow: hidden; z-index: 1; background: var(--bg); }
-
 .intro { display: flex; flex-flow: row; place-content: flex-start space-between; align-items: flex-start; flex: none; width: 100%; height: min-content; padding: 0 24px 96px; position: relative; overflow: visible; z-index: 1; background: var(--bg); }
 .intro__left, .info__label, .testimonials__label, .timezone__label { display: flex; flex-flow: column; place-content: flex-start; align-items: flex-start; gap: 0; flex: 0.4 0 0; width: 1px; height: min-content; padding: 0; position: relative; overflow: visible; }
 .intro__right { display: flex; flex-flow: row; place-content: flex-start; align-items: flex-start; gap: 0; flex: 0.6 0 0; width: 1px; height: min-content; padding: 0; position: relative; overflow: visible; }
@@ -98,7 +70,6 @@ a.link:hover { color: var(--label); }
 .project--side .project__content { flex: 1 0 0; width: 1px; }
 .project--side .project__meta { place-content: flex-start flex-end; justify-content: flex-end; }
 .project__top { display: flex; flex-flow: row; place-content: flex-start space-between; align-items: flex-start; flex: none; width: 100%; height: min-content; padding: 0; position: relative; overflow: visible; }
-
 .side-projects__title, .miscs__title { display: none; flex-flow: column; place-content: flex-start; align-items: flex-start; gap: 16px; flex: none; width: 100%; height: min-content; padding: 0 8px; position: relative; overflow: visible; background: var(--bg); }
 
 .miscs { display: flex; flex-flow: column; place-content: center flex-start; align-items: center; gap: 48px; flex: none; width: 100%; height: min-content; padding: 0 0 96px; position: relative; overflow: visible; }
@@ -109,7 +80,7 @@ a.link:hover { color: var(--label); }
 .misc__row { display: flex; flex-flow: row; place-content: flex-start space-between; align-items: flex-start; flex: 0.6 0 0; width: 1px; height: min-content; padding: 0; position: relative; overflow: hidden; }
 .misc__cover-col { display: flex; flex-flow: column; place-content: flex-start; align-items: flex-start; gap: 24px; flex: 0.35 0 0; width: 1px; height: min-content; padding: 0; position: relative; overflow: hidden; }
 .misc__cover { aspect-ratio: 0.876667; display: flex; flex-flow: row; place-content: flex-start; align-items: flex-start; gap: 10px; flex: none; width: 100%; height: auto; padding: 0; position: relative; overflow: visible; }
-.misc__cover-bg { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.misc__cover-bg { position: absolute; inset: 0; overflow: hidden; }
 .misc__cover-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .misc__cover-img { flex: none; width: 100%; height: 100%; position: relative; overflow: clip; }
 .misc__cover-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
@@ -138,7 +109,6 @@ a.link:hover { color: var(--label); }
 .timezone__right > .rt--note { flex: 0.25 0 0; width: 1px; }
 .timezone__clock-col { flex: none; width: 100%; height: auto; position: relative; }
 .timezone__datetime { display: flex; flex-flow: column; place-content: flex-start; align-items: flex-start; gap: 24px; flex: none; }
-
 .clock { aspect-ratio: 1 / 1; display: flex; place-content: center; align-items: center; width: 120px; max-width: 100%; height: auto; position: relative; border: 1px solid #888; border-radius: 50%; background: var(--bg); }
 .clock__hand { position: absolute; bottom: 50%; left: 50%; transform: translateX(-50%) rotate(var(--angle, 0deg)); transform-origin: 50% 100%; }
 .clock__hand--hour { width: 2px; height: 28%; background: var(--copy); }
@@ -153,7 +123,6 @@ a.link:hover { color: var(--label); }
 .like-icon { display: block; flex: none; width: 16px; height: 16px; fill: none; stroke: currentcolor; stroke-width: 2.5; stroke-linejoin: round; }
 .like-button.is-liked .like-icon { fill: currentcolor; }
 .like-count { font-feature-settings: "blwf" on, "cv09" on, "cv03" on, "cv04" on, "cv11" on; }
-
 .footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin-top: 48px; white-space: normal; }
 
 @media (min-width: 600px) and (max-width: 1199.98px) {
@@ -172,29 +141,55 @@ a.link:hover { color: var(--label); }
   .rt--note { white-space: normal; word-break: break-word; word-wrap: break-word; width: 35%; }
   .timezone__inner { flex: 0.65 0 0; }
   .timezone__right > .rt--note { flex: 0.35 0 0; }
-  .like-button { margin-top: 40px; }
+  .footer-links, .like-button { margin-top: 40px; }
+  .timezone__right > .rt--note > .copy { line-height: 20px !important; }
 }
 
 @media (max-width: 599.98px) {
+  html, body, #main, .site, .works, .projects, .side-projects, .miscs, .info, .testimonials, .timezone { width: 100%; max-width: 100%; }
+  body { overflow-x: hidden; }
   .spacer { height: 32vh; }
-  .intro, .testimonials { padding: 0 8px 64px; }
-  .intro__left, .info__label, .testimonials__label, .timezone__label { flex: 0.4 0 0; }
+  .intro { flex-direction: column; justify-content: flex-start; gap: 16px; padding: 0 8px 64px; }
+  .intro__left, .intro__right, .intro__row, .rt--bio, .info__label, .info__right, .rt--lists, .testimonials__label, .testimonials__right, .rt--quote, .rt--attribution, .timezone__label, .timezone__right { flex: none; width: 100%; }
+  .intro__row { flex-direction: column; gap: 16px; }
+  .rt--year { display: none; }
+  .rt--year-mobile { display: block; flex: none; width: 25%; }
   .works { gap: 64px; }
-  .projects, .side-projects, .miscs { gap: 24px; }
-  .project__inner, .misc__inner { padding: 0 8px; }
+  .projects { gap: 32px; }
+  .side-projects { width: 100%; gap: 16px; }
+  .side-projects__title, .miscs__title { display: flex; }
+  .miscs { gap: 16px; padding: 0 0 48px; }
+
+  .project-row { flex-direction: column; align-items: stretch; }
+  .project { flex: none; width: 100%; }
+  .project__inner, .project--side .project__inner { flex-direction: column; align-items: stretch; width: 100%; }
+  .project__content, .project--side .project__content { flex: none; width: 100%; }
+  .project__meta, .project--side .project__meta, .project__info, .project__info-row, .project--side .project__info-row { flex: none; flex-direction: column; align-items: stretch; width: 100%; }
   .project__media { aspect-ratio: 0.831111; }
-  .info__row { flex-flow: column; align-items: flex-start; gap: 24px; padding: 32px 8px 64px; }
-  .info__right { flex: none; width: 100%; }
-  .info__inner { width: 100%; flex-flow: column; gap: 64px; }
+  .project__media--side { aspect-ratio: 0.831111; flex: none; width: 100%; }
+  .project__top { flex-direction: column; align-items: stretch; gap: 16px; }
+  .project--side .rt--title, .project--side .project__year { display: none; }
+
+  .info__row { flex-direction: column; align-items: flex-start; gap: 24px; padding: 32px 8px 64px; }
+  .info__inner { flex-direction: column; gap: 64px; }
   .info__main { flex: none; width: 100%; }
   .rt--lists { flex: none; width: 100%; }
-  .testimonials { flex-flow: column; gap: 32px; }
+
+  .testimonials { flex-direction: column; gap: 32px; padding: 0 8px 64px; }
   .testimonials__right { flex: none; width: 100%; }
   .testimonials__list { gap: 40px; }
   .testimonial { flex-flow: row; }
-  .timezone { flex-flow: column; gap: 8px; padding: 32px 8px 64px; }
-  .timezone__right { flex: none; width: 100%; flex-flow: column; gap: 24px; }
-  .timezone__inner { flex: none; width: 100%; }
-  .timezone__right > .rt--note { flex: none; width: 100%; }
-  .like-button { margin-top: 24px; }
+
+  .timezone { flex-direction: column; gap: 8px; padding: 32px 8px 64px; }
+  .timezone__right { flex: none; width: 100%; flex-direction: column; gap: 24px; }
+  .timezone__inner { flex: none; width: 100%; gap: 16px; }
+  .timezone__right > .rt--note { display: flex; flex: none; flex-direction: column; align-items: flex-start; gap: 24px; width: 100%; white-space: normal; }
+  .timezone__right > .rt--note > .copy { line-height: 16px !important; }
+  .footer-links, .like-button { align-self: flex-start; margin-top: 0 !important; }
+  .like-button { margin-left: 0; }
+  .like-icon { width: 16px !important; min-width: 16px; height: 16px !important; flex: 0 0 16px; aspect-ratio: 1 / 1; }
+
+  .misc__inner, .misc__top, .misc__row { flex-direction: column; }
+  .misc__content, .misc__row, .misc__cover-col { flex: none; width: 100%; }
+  .misc__cover { aspect-ratio: 0.831111; }
 }
