@@ -36,7 +36,6 @@
     line-height: 16px !important;
   }
 
-  /* Restore the original mobile stacking/layout rules. */
   .side-projects__title,
   .miscs__title {
     display: flex;
@@ -98,6 +97,7 @@
 
   .side-projects {
     order: 1;
+    width: 100%;
     gap: 16px;
   }
 
@@ -221,19 +221,23 @@
 
   .project--side .project__inner {
     flex-direction: column;
+    align-items: stretch;
     justify-content: flex-start;
     gap: 16px;
+    width: 100%;
     padding: 0 8px 16px;
   }
 
   .project--side .project__content {
-    gap: 16px;
+    flex: none;
+    width: 100%;
   }
 
   .project__top {
     flex-direction: column;
+    align-items: stretch;
     justify-content: flex-start;
-    gap: 32px;
+    gap: 16px;
   }
 
   .project__media--side {
@@ -244,15 +248,21 @@
 
   .project--side .project__meta {
     flex-direction: column;
+    align-items: flex-start;
     justify-content: flex-start;
+    width: 100%;
   }
 
   .project--side .project__info {
-    gap: 32px;
+    flex: none;
+    width: 100%;
   }
 
   .project--side .project__info-row {
+    flex-direction: column;
+    align-items: flex-start;
     gap: 16px;
+    width: 100%;
   }
 
   .rt--body,
