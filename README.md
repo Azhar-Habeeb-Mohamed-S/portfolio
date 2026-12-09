@@ -77,12 +77,13 @@ shared by everyone:
 2. Copy `.env.example` to `.env` and fill in `SUPABASE_URL` and
    `SUPABASE_ANON_KEY`. **Do not commit `.env`** — it is gitignored.
 3. Locally run `npm run config` to generate `supabase-config.js`.
-4. For production, add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as repository
-   secrets (Settings → Secrets and variables → Actions). The deploy workflow
-   generates the config file at build time from those secrets.
+4. For Vercel, add both values in the project's **Settings → Environment
+   Variables** and redeploy. For GitHub Pages, add them as repository secrets
+   (Settings → Secrets and variables → Actions). Each deployment generates the
+   config file from its own environment.
 
 The key was moved **out of the repository**: `supabase-config.js` is generated
-and gitignored (only an empty placeholder is tracked), and no real key remains
+(an empty placeholder is tracked), and no real key remains
 in the current files. **It is still present in git history** from before this
 change — rotate the Supabase publishable key (Project Settings → API → Rotate)
 and update the secrets.

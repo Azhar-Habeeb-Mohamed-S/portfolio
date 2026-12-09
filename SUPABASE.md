@@ -128,19 +128,26 @@ You should see `Success. No rows returned`. It is safe to run the query again.
 ## 4. Turn it on
 
 **Locally:** copy `.env.example` to `.env`, fill in the two values from step 2,
-then run `npm run config`. This writes `supabase-config.js` (which is gitignored).
+then run `npm run config`. This writes `supabase-config.js`; do not commit
+generated credentials.
 
 ```dotenv
 SUPABASE_URL=https://abcdefgh.supabase.co
 SUPABASE_ANON_KEY=eyJ...
 ```
 
-**On GitHub:** add `SUPABASE_URL` and `SUPABASE_ANON_KEY` under
+**On Vercel:** add `SUPABASE_URL` and `SUPABASE_ANON_KEY` under the project's
+**Settings → Environment Variables** for the environments you deploy. Redeploy
+after saving them. The Vercel build generates the browser configuration from
+these values before staging the site.
+
+**On GitHub Pages:** add `SUPABASE_URL` and `SUPABASE_ANON_KEY` under
 **Settings → Secrets and variables → Actions → New repository secret**. The
 deploy workflow reads them and generates the config during the Pages build.
 
-Push to `main`. Once the workflow finishes, the heart count is shared by
-everyone. If either value is missing, the site falls back to the local counter.
+Once the appropriate deployment finishes, the heart count is shared by everyone
+if the database setup above is complete. If either value is missing, the site
+falls back to the local counter.
 
 > **Key rotation:** an earlier version of this repository contained a real
 > publishable key in a committed `supabase-config.js`. The current files are
