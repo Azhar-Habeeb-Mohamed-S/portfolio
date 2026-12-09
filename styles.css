@@ -1156,6 +1156,10 @@ a.link:hover {
   white-space: normal;
 }
 
+#elevenlabs-footer-link[hidden] {
+  display: none;
+}
+
 /* Heart + counter. Plain text button, no pill or border, like the original. */
 .like-button {
   display: inline-flex;

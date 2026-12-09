@@ -42,7 +42,7 @@ python -m http.server 8123 --bind 0.0.0.0
 | `images/`                      | 3 PNGs              | Grey poster and two favicons. The portrait slot is intentionally empty.                                    |
 | `README.md`                    | —                   | Project overview, scripts, env setup and deployment.                                                       |
 | `HANDOVER.md`                  | —                   | This document.                                                                                             |
-| `tests/script.test.js`         | —                   | Dependency-free unit tests (`node --test`).                                                                |
+| `tests/`                       | —                   | Dependency-free unit tests for site behavior (`node --test`).                                              |
 | `scripts/verify.py`            | —                   | Structural sanity checks (HTML/CSS/assets).                                                                |
 | `scripts/generate-config.js`   | —                   | Writes `supabase-config.js` from `.env` / environment.                                                     |
 | `.github/workflows/ci.yml`     | —                   | Lint, format, tests and structure checks.                                                                  |

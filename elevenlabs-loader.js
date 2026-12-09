@@ -1,5 +1,6 @@
 (() => {
   const desktop = window.matchMedia("(min-width: 1200px)");
+  const footerLink = document.querySelector("#elevenlabs-footer-link");
   let countryPromise;
   let widgetScriptPromise;
   let widget;
@@ -28,14 +29,23 @@
     return widgetScriptPromise;
   };
 
-  const updateWidget = async () => {
+  const updateAvailability = async () => {
     if (!desktop.matches) {
+      if (footerLink) footerLink.hidden = true;
       widget?.remove();
       widget = null;
       return;
     }
 
-    if ((await getCountry()) !== "HK" || !desktop.matches) return;
+    const isHongKong = (await getCountry()) === "HK";
+    if (!desktop.matches) {
+      if (footerLink) footerLink.hidden = true;
+      return;
+    }
+
+    if (footerLink) footerLink.hidden = !isHongKong;
+    if (!isHongKong) return;
+
     await loadWidgetScript();
 
     if (!desktop.matches || widget) return;
@@ -46,6 +56,6 @@
     document.body.appendChild(widget);
   };
 
-  desktop.addEventListener("change", updateWidget);
-  updateWidget();
+  desktop.addEventListener("change", updateAvailability);
+  updateAvailability();
 })();

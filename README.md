@@ -23,7 +23,7 @@ format, tests) uses npm packages, but none of it ships to the browser.
 | `supabase-config.js`           | Generated at build time from environment variables (empty by default).                                  |
 | `SUPABASE.md`                  | Supabase setup, SQL, security notes and the read-only audit query.                                      |
 | `HANDOVER.md`                  | Full design/implementation reference.                                                                   |
-| `tests/script.test.js`         | Unit tests for the clock, rules and like button.                                                        |
+| `tests/`                       | Unit tests for the clock, rules, like button and ElevenLabs visibility.                                 |
 | `scripts/verify.py`            | Structural sanity checks (HTML, CSS, local assets).                                                     |
 | `scripts/generate-config.js`   | Generates `supabase-config.js` from env vars / `.env`.                                                  |
 | `.github/workflows/ci.yml`     | Lint, format check, tests and structure checks on push/PR.                                              |
@@ -61,10 +61,11 @@ recommended so network behaviour matches production.
 
 CI runs all of these on every push and pull request to `main`.
 
-`tests/script.test.js` boots the real `script.js` in a `vm` context with a small
-DOM/fetch stub. It covers the clock (including the no-`Intl` fallback), the
-scroll rules, the like button (success, unlike, exact rollback, zero clamp,
-local-only, corrupt storage) and the pagehide/pageshow lifecycle.
+The tests boot the real scripts in a `vm` context with small DOM/fetch stubs.
+They cover the clock (including the no-`Intl` fallback), scroll rules, the like
+button (success, unlike, exact rollback, zero clamp, local-only, corrupt
+storage), pagehide/pageshow lifecycle, and the ElevenLabs widget/footer link's
+Hong Kong + desktop visibility rules.
 
 ---
 
