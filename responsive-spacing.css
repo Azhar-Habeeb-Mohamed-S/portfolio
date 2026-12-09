@@ -3,6 +3,16 @@
   line-height: 24px !important;
 }
 
+/* The footer links are tightly stacked; spacing is reserved for the groups. */
+.footer-links {
+  gap: 0 !important;
+  margin-top: 48px !important;
+}
+
+.like-button {
+  margin-top: 48px !important;
+}
+
 @media (min-width: 600px) and (max-width: 1199.98px) {
   .timezone__right > .rt--note > .copy {
     line-height: 20px !important;
@@ -10,6 +20,14 @@
 
   .info__main {
     gap: 20px !important;
+  }
+
+  .footer-links {
+    margin-top: 40px !important;
+  }
+
+  .like-button {
+    margin-top: 40px !important;
   }
 }
 
@@ -295,13 +313,22 @@
     width: 100%;
   }
 
-  /* Keep the requested separation around the footer list, not between links. */
+  /* Footer group spacing is 24px on mobile. Keep the heart shape undistorted. */
   .footer-links {
-    gap: 0 !important;
-    margin-top: 24px;
+    margin-top: 24px !important;
   }
-}
 
-.footer-links {
-  gap: 0 !important;
+  .like-button {
+    margin-top: 24px !important;
+  }
+
+  .like-icon {
+    display: block;
+    width: 16px !important;
+    min-width: 16px;
+    height: 16px !important;
+    flex: 0 0 16px;
+    aspect-ratio: 1 / 1;
+    overflow: visible;
+  }
 }
