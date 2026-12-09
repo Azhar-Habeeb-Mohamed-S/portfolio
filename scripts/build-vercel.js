@@ -25,7 +25,8 @@ for (const item of publicFiles) {
 const indexPath = resolve(output, "index.html");
 let html = await readFile(indexPath, "utf8");
 
-const embedScript = /\s*<script\s+src="https:\/\/unpkg\.com\/@elevenlabs\/convai-widget-embed"\s+async><\/script>/i;
+const embedScript =
+  /\s*<script\s+src="https:\/\/unpkg\.com\/@elevenlabs\/convai-widget-embed"\s+async><\/script>/i;
 const widgetElement = /\s*<elevenlabs-convai\b[^>]*>\s*<\/elevenlabs-convai>/i;
 
 if (!embedScript.test(html) || !widgetElement.test(html)) {
