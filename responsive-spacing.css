@@ -1,12 +1,15 @@
-/* Responsive spacing and layout corrections. */
+/* Responsive footer spacing and mobile heart sizing. */
 .timezone__right > .rt--note > .copy {
   line-height: 24px !important;
 }
 
-/* The footer links are tightly stacked; spacing is reserved for the groups. */
 .footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 0 !important;
   margin-top: 48px !important;
+  white-space: normal;
 }
 
 .like-button {
@@ -16,10 +19,6 @@
 @media (min-width: 600px) and (max-width: 1199.98px) {
   .timezone__right > .rt--note > .copy {
     line-height: 20px !important;
-  }
-
-  .info__main {
-    gap: 20px !important;
   }
 
   .footer-links {
@@ -36,284 +35,13 @@
     line-height: 16px !important;
   }
 
-  /* Restore the original mobile stacking/layout rules that were lost. */
-  .side-projects__title,
-  .miscs__title {
-    display: flex;
-  }
-
-  .intro {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 16px;
-    padding: 0 8px 64px;
-  }
-
-  .intro__left,
-  .rt--bio,
-  .info__label,
-  .info__right,
-  .rt--lists,
-  .testimonials__label,
-  .testimonials__right,
-  .rt--quote,
-  .rt--attribution,
-  .timezone__label,
-  .timezone__right {
-    flex: none;
-    width: 100%;
-  }
-
-  .intro__right {
-    flex: none;
-    gap: 10px;
-    width: 100%;
-  }
-
-  .intro__row,
-  .testimonial {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 16px;
-  }
-
-  .rt--year {
-    display: none;
-  }
-
-  .rt--year-mobile {
-    display: block;
-    flex: none;
-    width: 25%;
-  }
-
-  .works {
-    gap: 64px;
-  }
-
-  .projects {
-    order: 0;
-    gap: 32px;
-  }
-
-  .side-projects {
-    order: 1;
-    gap: 16px;
-  }
-
-  .miscs {
-    order: 2;
-    gap: 16px;
-    padding: 0 0 48px;
-  }
-
-  .misc {
-    order: 1;
-  }
-
-  .miscs__title {
-    order: 0;
-  }
-
-  .info {
-    scroll-margin-top: 40px;
-  }
-
-  .info__row {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 16px;
-    padding: 32px 8px 24px;
-  }
-
-  .info__inner {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 24px;
-  }
-
-  .info__main,
-  .timezone__datetime {
-    flex: none;
-    gap: 16px;
-    width: 100%;
-  }
-
-  .testimonials {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 32px;
-    padding: 0 8px 64px;
-  }
-
-  .testimonials__list,
-  .timezone__inner {
-    gap: 24px;
-  }
-
-  .timezone {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 16px;
-    padding: 32px 8px 128px;
-  }
-
-  .timezone__right {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .timezone__inner,
   .timezone__right > .rt--note {
-    flex: none;
-    width: 100%;
-  }
-
-  .timezone__inner {
-    gap: 16px;
-  }
-
-  .timezone__clock-col {
-    flex: none;
-    width: 35%;
-  }
-
-  .timezone__datetime-inner {
-    width: 100%;
-  }
-
-  .timezone__clock-text {
-    align-content: flex-start;
+    display: flex;
+    flex-direction: column;
     align-items: flex-start;
-    width: 100%;
+    white-space: normal;
   }
 
-  .rt--note {
-    white-space: pre-wrap;
-    word-break: break-word;
-    word-wrap: break-word;
-    width: 100%;
-  }
-
-  .project--side .rt--title,
-  .misc .rt--title,
-  .project--side .project__year {
-    display: none;
-  }
-
-  .project__inner {
-    padding: 0 8px;
-  }
-
-  .project__content {
-    justify-content: flex-start;
-    gap: 16px;
-  }
-
-  .project__media {
-    aspect-ratio: 0.831111;
-  }
-
-  .project__meta,
-  .project__info-row {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 16px;
-  }
-
-  .project__year,
-  .rt--body,
-  .rt--meta {
-    flex: none;
-    width: 100%;
-  }
-
-  .project__info {
-    flex: none;
-    gap: 0;
-    width: 100%;
-  }
-
-  .project--side .project__inner {
-    justify-content: flex-start;
-    gap: 0;
-    padding: 0 8px 16px;
-  }
-
-  .project--side .project__content {
-    gap: 16px;
-  }
-
-  .project__top {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 32px;
-  }
-
-  .project__media--side {
-    aspect-ratio: 0.831111;
-    flex: none;
-    width: 100%;
-  }
-
-  .project--side .project__meta {
-    flex-direction: column;
-    justify-content: flex-start;
-  }
-
-  .project--side .project__info {
-    gap: 32px;
-  }
-
-  .project--side .project__info-row {
-    gap: 16px;
-  }
-
-  .rt--body,
-  .rt--meta {
-    flex: none;
-    width: 100%;
-  }
-
-  .misc__inner {
-    padding: 0 8px 16px;
-  }
-
-  .misc__top {
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .misc__row {
-    flex-direction: column;
-    flex: none;
-    justify-content: flex-start;
-    gap: 16px;
-    width: 100%;
-  }
-
-  .misc__cover-col {
-    flex: none;
-    gap: 16px;
-    width: 100%;
-  }
-
-  .misc__cover {
-    aspect-ratio: 0.831111;
-  }
-
-  .misc__cover-img {
-    flex: 1 0 0;
-    width: 1px;
-    height: 100%;
-  }
-
-  .rt--meta {
-    flex: none;
-    width: 100%;
-  }
-
-  /* Footer group spacing is 24px on mobile. Keep the heart shape undistorted. */
   .footer-links {
     margin-top: 24px !important;
   }
@@ -323,12 +51,10 @@
   }
 
   .like-icon {
-    display: block;
     width: 16px !important;
     min-width: 16px;
     height: 16px !important;
     flex: 0 0 16px;
     aspect-ratio: 1 / 1;
-    overflow: visible;
   }
 }
