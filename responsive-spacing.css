@@ -1,4 +1,4 @@
-/* Responsive footer spacing and mobile footer layout. */
+/* Responsive footer spacing and mobile layout fixes. */
 .timezone__right > .rt--note > .copy {
   line-height: 24px !important;
 }
@@ -31,6 +31,31 @@
 }
 
 @media (max-width: 599.98px) {
+  html,
+  body,
+  #main,
+  .site {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  * {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  elevenlabs-convai {
+    max-width: calc(100vw - 16px);
+  }
+
+  .spacer {
+    height: 24vh;
+  }
+
   .timezone__right > .rt--note > .copy {
     line-height: 16px !important;
   }
@@ -56,5 +81,120 @@
     height: 16px !important;
     flex: 0 0 16px;
     aspect-ratio: 1 / 1;
+  }
+
+  /* Keep the introduction readable instead of squeezing it into two narrow columns. */
+  .intro {
+    align-items: flex-start;
+  }
+
+  .intro__left {
+    flex: 0 0 30%;
+  }
+
+  .intro__right {
+    flex: 0 0 70%;
+  }
+
+  .intro__row {
+    width: 100%;
+  }
+
+  .intro__row .rt--bio {
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+  .intro__row .rt--year:not(.rt--year-mobile) {
+    display: none;
+  }
+
+  .intro__row .rt--year-mobile {
+    display: block;
+    flex: none;
+  }
+
+  /* Stack all work cards and make their media fill the viewport width. */
+  .project-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+  }
+
+  .project {
+    flex: none;
+    width: 100%;
+  }
+
+  .project__inner,
+  .project--side .project__inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .project__content,
+  .project--side .project__content {
+    width: 100%;
+  }
+
+  .project__media,
+  .project__media--side {
+    width: 100%;
+  }
+
+  .project--side .project__meta {
+    justify-content: space-between;
+  }
+
+  .side-projects__title,
+  .miscs__title {
+    display: flex;
+  }
+
+  /* Convert misc rows from desktop split columns to a clean mobile stack. */
+  .misc__inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .misc__content,
+  .misc__row,
+  .misc__cover-col {
+    flex: none;
+    width: 100%;
+  }
+
+  .misc__cover-col {
+    gap: 16px;
+  }
+
+  .misc__cover {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+  }
+
+  /* Prevent testimonial label/content and footer columns from overflowing. */
+  .testimonial {
+    gap: 16px;
+  }
+
+  .testimonial .rt--quote {
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+  .testimonial .rt--attribution {
+    flex: 0 0 35%;
+    width: auto;
+  }
+
+  .info__label,
+  .testimonials__label,
+  .timezone__label {
+    min-width: 30%;
+  }
+
+  .clock {
+    width: 112px;
   }
 }
