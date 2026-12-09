@@ -1,4 +1,4 @@
-/* Responsive spacing and layout corrections. */
+/* Responsive footer spacing and mobile footer layout. */
 .timezone__right > .rt--note > .copy {
   line-height: 24px !important;
 }
@@ -8,12 +8,12 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
-  margin-top: 48px;
+  margin-top: 48px !important;
   white-space: normal;
 }
 
 .like-button {
-  margin-top: 48px;
+  margin-top: 48px !important;
 }
 
 @media (min-width: 600px) and (max-width: 1199.98px) {
@@ -21,13 +21,12 @@
     line-height: 20px !important;
   }
 
-  .footer-links,
-  .like-button {
-    margin-top: 40px;
+  .footer-links {
+    margin-top: 40px !important;
   }
 
-  .info__main {
-    gap: 20px !important;
+  .like-button {
+    margin-top: 40px !important;
   }
 }
 
@@ -36,292 +35,28 @@
     line-height: 16px !important;
   }
 
-  .side-projects__title,
-  .miscs__title {
-    display: flex;
-  }
-
-  .intro {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 16px;
-    padding: 0 8px 64px;
-  }
-
-  .intro__left,
-  .intro__right,
-  .intro__row,
-  .rt--bio,
-  .info__label,
-  .info__right,
-  .rt--lists,
-  .testimonials__label,
-  .testimonials__right,
-  .rt--quote,
-  .rt--attribution,
-  .timezone__label,
-  .timezone__right {
-    flex: none;
-    width: 100%;
-  }
-
-  .intro__right {
-    gap: 10px;
-  }
-
-  .intro__row,
-  .testimonial {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 16px;
-  }
-
-  .rt--year {
-    display: none;
-  }
-
-  .rt--year-mobile {
-    display: block;
-    flex: none;
-    width: 25%;
-  }
-
-  .works {
-    gap: 64px;
-  }
-
-  .projects {
-    order: 0;
-    gap: 32px;
-  }
-
-  .side-projects {
-    order: 1;
-    width: 100%;
-    gap: 16px;
-  }
-
-  .miscs {
-    order: 2;
-    gap: 16px;
-    padding: 0 0 48px;
-  }
-
-  .misc {
-    order: 1;
-  }
-
-  .miscs__title {
-    order: 0;
-  }
-
-  .info {
-    scroll-margin-top: 40px;
-  }
-
-  .info__row {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 16px;
-    padding: 32px 8px 24px;
-  }
-
-  .info__inner {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 24px;
-  }
-
-  .info__main,
-  .timezone__datetime {
-    flex: none;
-    gap: 16px;
-    width: 100%;
-  }
-
-  .testimonials {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 32px;
-    padding: 0 8px 64px;
-  }
-
-  .testimonials__list,
-  .timezone__inner {
-    gap: 24px;
-  }
-
-  .timezone {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 16px;
-    padding: 32px 8px 128px;
-  }
-
-  .timezone__right {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .timezone__inner,
   .timezone__right > .rt--note {
-    flex: none;
-    width: 100%;
-  }
-
-  .timezone__inner {
-    gap: 16px;
-  }
-
-  .timezone__clock-col {
-    flex: none;
-    width: 35%;
-  }
-
-  .rt--note {
-    white-space: pre-wrap;
-    word-break: break-word;
-    word-wrap: break-word;
-    width: 100%;
-  }
-
-  .project--side .rt--title,
-  .misc .rt--title,
-  .project--side .project__year {
-    display: none;
-  }
-
-  .project__inner {
-    padding: 0 8px;
-  }
-
-  .project__content {
-    justify-content: flex-start;
-    gap: 16px;
-  }
-
-  .project__media {
-    aspect-ratio: 0.831111;
-  }
-
-  .project__meta,
-  .project__info-row {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 16px;
-  }
-
-  .project__year,
-  .project__info,
-  .rt--body,
-  .rt--meta {
-    flex: none;
-    width: 100%;
-  }
-
-  .project--side .project__inner {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 16px;
-    width: 100%;
-    padding: 0 8px 16px;
-  }
-
-  .project--side .project__content {
-    flex: none;
-    width: 100%;
-  }
-
-  .project__top {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 16px;
-  }
-
-  .project__media--side {
-    aspect-ratio: 0.831111;
-    flex: none;
-    width: 100%;
-  }
-
-  .project--side .project__meta {
+    display: flex;
     flex-direction: column;
     align-items: flex-start;
-    justify-content: flex-start;
-    width: 100%;
+    gap: 24px;
+    white-space: normal;
   }
 
-  .project--side .project__info {
-    flex: none;
-    width: 100%;
-  }
-
-  .project--side .project__info-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-    width: 100%;
-  }
-
-  .rt--body,
-  .rt--meta {
-    flex: none;
-    width: 100%;
-  }
-
-  .misc__inner {
-    flex-direction: column;
-    padding: 0 8px 16px;
-  }
-
-  .misc__content {
-    width: 100%;
-  }
-
-  .misc__top {
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .misc__row {
-    flex-direction: column;
-    flex: none;
-    justify-content: flex-start;
-    gap: 16px;
-    width: 100%;
-  }
-
-  .misc__cover-col {
-    flex: none;
-    gap: 16px;
-    width: 100%;
-  }
-
-  .misc__cover {
-    aspect-ratio: 0.831111;
-  }
-
-  .misc__cover-img {
-    flex: 1 0 0;
-    width: 1px;
-    height: 100%;
-  }
-
-  .footer-links {
-    gap: 0;
-    margin-top: 24px;
+  .footer-links,
+  .like-button {
+    align-self: flex-start;
+    margin-top: 0 !important;
   }
 
   .like-button {
-    margin-top: 24px;
+    margin-left: 0;
   }
 
   .like-icon {
-    width: 16px;
+    width: 16px !important;
     min-width: 16px;
-    height: 16px;
+    height: 16px !important;
     flex: 0 0 16px;
     aspect-ratio: 1 / 1;
   }
