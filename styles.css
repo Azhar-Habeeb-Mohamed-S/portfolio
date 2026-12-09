@@ -154,7 +154,7 @@ a.link:hover { color: var(--label); }
 .like-button.is-liked .like-icon { fill: currentcolor; }
 .like-count { font-feature-settings: "blwf" on, "cv09" on, "cv03" on, "cv04" on, "cv11" on; }
 
-.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 48px; margin-top: 48px; white-space: normal; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin-top: 48px; white-space: normal; }
 
 @media (min-width: 600px) and (max-width: 1199.98px) {
   .spacer { height: 40vh; }
@@ -172,7 +172,6 @@ a.link:hover { color: var(--label); }
   .rt--note { white-space: normal; word-break: break-word; word-wrap: break-word; width: 35%; }
   .timezone__inner { flex: 0.65 0 0; }
   .timezone__right > .rt--note { flex: 0.35 0 0; }
-  .footer-links { gap: 40px; }
   .like-button { margin-top: 40px; }
 }
 
@@ -197,6 +196,5 @@ a.link:hover { color: var(--label); }
   .timezone__right { flex: none; width: 100%; flex-flow: column; gap: 24px; }
   .timezone__inner { flex: none; width: 100%; }
   .timezone__right > .rt--note { flex: none; width: 100%; }
-  .footer-links { gap: 24px; }
   .like-button { margin-top: 24px; }
 }
