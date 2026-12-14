@@ -1,18 +1,8 @@
 (() => {
   const desktop = window.matchMedia("(min-width: 1200px)");
   const footerLink = document.querySelector("#elevenlabs-footer-link");
-  let countryPromise;
   let widgetScriptPromise;
   let widget;
-
-  const getCountry = () => {
-    countryPromise ??= fetch("/api/country", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => (data?.country || "").toUpperCase())
-      .catch(() => "");
-
-    return countryPromise;
-  };
 
   const loadWidgetScript = () => {
     widgetScriptPromise ??= new Promise((resolve, reject) => {
@@ -37,14 +27,7 @@
       return;
     }
 
-    const isHongKong = (await getCountry()) === "HK";
-    if (!desktop.matches) {
-      if (footerLink) footerLink.hidden = true;
-      return;
-    }
-
-    if (footerLink) footerLink.hidden = !isHongKong;
-    if (!isHongKong) return;
+    if (footerLink) footerLink.hidden = false;
 
     await loadWidgetScript();
 

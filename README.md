@@ -65,7 +65,7 @@ The tests boot the real scripts in a `vm` context with small DOM/fetch stubs.
 They cover the clock (including the no-`Intl` fallback), scroll rules, the like
 button (success, unlike, exact rollback, zero clamp, local-only, corrupt
 storage), pagehide/pageshow lifecycle, and the ElevenLabs widget/footer link's
-Hong Kong + desktop visibility rules.
+desktop-only visibility.
 
 ---
 

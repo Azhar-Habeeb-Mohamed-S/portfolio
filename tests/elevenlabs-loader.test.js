@@ -10,7 +10,7 @@ const LOADER = fs.readFileSync(path.join(__dirname, "..", "elevenlabs-loader.js"
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
-function boot({ country, width, countryRequestFails = false }) {
+function boot({ width }) {
   const footerLink = { hidden: true };
   const scripts = [];
   const widgets = [];
@@ -59,37 +59,28 @@ function boot({ country, width, countryRequestFails = false }) {
   vm.runInNewContext(LOADER, {
     window: { matchMedia: () => media },
     document,
-    fetch: async () => {
-      if (countryRequestFails) throw new Error("Country lookup failed");
-      return { ok: true, json: async () => ({ country }) };
-    },
   });
 
   return { footerLink, media, scripts, widgets, changeBreakpoint: () => onBreakpointChange() };
 }
 
-test("shows the footer link and widget only for Hong Kong desktop visitors", async () => {
-  const hongKongDesktop = boot({ country: "HK", width: 1440 });
-  const otherCountry = boot({ country: "US", width: 1440 });
-  const hongKongMobile = boot({ country: "HK", width: 390 });
+test("shows the footer link and widget on desktop without a country lookup", async () => {
+  const desktop = boot({ width: 1200 });
+  const mobile = boot({ width: 1199 });
   await flush();
   await flush();
 
-  assert.equal(hongKongDesktop.footerLink.hidden, false);
-  assert.equal(hongKongDesktop.widgets.length, 1);
-  assert.equal(hongKongDesktop.scripts.length, 1);
+  assert.equal(desktop.footerLink.hidden, false);
+  assert.equal(desktop.widgets.length, 1);
+  assert.equal(desktop.scripts.length, 1);
 
-  assert.equal(otherCountry.footerLink.hidden, true);
-  assert.equal(otherCountry.widgets.length, 0);
-  assert.equal(otherCountry.scripts.length, 0);
-
-  assert.equal(hongKongMobile.footerLink.hidden, true);
-  assert.equal(hongKongMobile.widgets.length, 0);
-  assert.equal(hongKongMobile.scripts.length, 0);
+  assert.equal(mobile.footerLink.hidden, true);
+  assert.equal(mobile.widgets.length, 0);
+  assert.equal(mobile.scripts.length, 0);
 });
 
 test("hides the footer link and removes the widget when the viewport becomes mobile", async () => {
-  const app = boot({ country: "HK", width: 1440 });
+  const app = boot({ width: 1440 });
   await flush();
   await flush();
 
@@ -101,13 +92,12 @@ test("hides the footer link and removes the widget when the viewport becomes mob
 
   assert.equal(app.footerLink.hidden, true);
   assert.equal(app.widgets[0].removed, true);
-});
 
-test("keeps the footer link hidden when country lookup fails", async () => {
-  const app = boot({ country: "HK", width: 1440, countryRequestFails: true });
+  app.media.matches = true;
+  app.changeBreakpoint();
   await flush();
 
-  assert.equal(app.footerLink.hidden, true);
-  assert.equal(app.widgets.length, 0);
-  assert.equal(app.scripts.length, 0);
+  assert.equal(app.footerLink.hidden, false);
+  assert.equal(app.widgets.length, 2);
+  assert.equal(app.scripts.length, 1);
 });
