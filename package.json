@@ -12,6 +12,7 @@
     "lint:html": "html-validate index.html",
     "lint": "npm run lint:js && npm run lint:css && npm run lint:html",
     "config": "node scripts/generate-config.js",
+    "check:likes": "node scripts/check-likes.js .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --test tests/script.test.js tests/elevenlabs-loader.test.js",

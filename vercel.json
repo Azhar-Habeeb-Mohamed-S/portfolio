@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm run config && node scripts/build-vercel.js",
+  "buildCommand": "npm run config && node scripts/build-vercel.js && node scripts/check-likes.js dist",
   "outputDirectory": "dist",
   "framework": null
 }
