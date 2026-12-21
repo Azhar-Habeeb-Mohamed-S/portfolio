@@ -1496,7 +1496,7 @@ a.link:hover {
   .testimonials {
     flex-direction: column;
     justify-content: flex-start;
-    gap: 24px;
+    gap: 1.5em;
     padding: 0 8px 64px;
   }
 
