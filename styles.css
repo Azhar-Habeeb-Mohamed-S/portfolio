@@ -1165,7 +1165,7 @@ a.link:hover {
   display: inline-flex;
   width: max-content;
   align-items: center;
-  gap: 7px;
+  gap: 4px;
   color: var(--copy);
   line-height: 1.5em;
 }
@@ -1191,8 +1191,8 @@ a.link:hover {
 .like-icon {
   display: block;
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   fill: none;
   stroke: currentcolor;
   stroke-width: 2.5;
@@ -1732,7 +1732,7 @@ a.link:hover {
 .like-button {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 4px;
   margin: 0;
   padding: 0;
   border: 0;
