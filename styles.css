@@ -1275,7 +1275,7 @@ a.link:hover {
   /* Wider bio column */
   .info__main {
     flex: 0.45 0 0;
-    gap: 40px;
+    gap: 20px;
   }
 
   /* Timezone padding */
