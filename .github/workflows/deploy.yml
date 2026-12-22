@@ -37,7 +37,7 @@ jobs:
       - name: Stage static files
         run: |
           mkdir -p dist
-          cp -R index.html styles.css fonts.css script.js supabase-config.js fonts images dist/
+          cp -R index.html styles.css fonts.css responsive-spacing.css script.js supabase-config.js elevenlabs-loader.js fonts images dist/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

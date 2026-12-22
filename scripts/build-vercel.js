@@ -29,10 +29,8 @@ const embedScript =
   /\s*<script\s+src="https:\/\/unpkg\.com\/@elevenlabs\/convai-widget-embed"\s+async><\/script>/i;
 const widgetElement = /\s*<elevenlabs-convai\b[^>]*>\s*<\/elevenlabs-convai>/i;
 
-if (!embedScript.test(html) || !widgetElement.test(html)) {
-  throw new Error("Could not find the existing ElevenLabs embed and widget in index.html");
-}
-
 html = html.replace(embedScript, "").replace(widgetElement, "");
-html = html.replace("</body>", '  <script src="elevenlabs-loader.js" defer></script>\n  </body>');
+if (!/<script\s+src="elevenlabs-loader\.js"\s+defer><\/script>/i.test(html)) {
+  html = html.replace("</body>", '  <script src="elevenlabs-loader.js" defer></script>\n  </body>');
+}
 await import("node:fs/promises").then(({ writeFile }) => writeFile(indexPath, html));

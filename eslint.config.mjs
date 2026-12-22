@@ -15,7 +15,7 @@ export default [
     },
   },
   {
-    files: ["tests/**/*.js", "scripts/**/*.js"],
+    files: ["api/**/*.js", "tests/**/*.js", "scripts/**/*.js"],
     languageOptions: {
       ecmaVersion: 2022,
       globals: { ...globals.node },

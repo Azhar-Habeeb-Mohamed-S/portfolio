@@ -2,6 +2,7 @@
   const desktop = window.matchMedia("(min-width: 1200px)");
   const footerLink = document.querySelector("#elevenlabs-footer-link");
   let widgetScriptPromise;
+  let locationEligibilityPromise;
   let widget;
 
   const loadWidgetScript = () => {
@@ -9,14 +10,26 @@
       const script = document.createElement("script");
       script.src = "https://unpkg.com/@elevenlabs/convai-widget-embed";
       script.async = true;
-      script.addEventListener("load", resolve, { once: true });
+      script.addEventListener("load", () => resolve(true), { once: true });
       script.addEventListener("error", reject, { once: true });
       document.head.appendChild(script);
     }).catch(() => {
       widgetScriptPromise = null;
+      return false;
     });
 
     return widgetScriptPromise;
+  };
+
+  const isEligibleLocation = () => {
+    locationEligibilityPromise ??= fetch("/api/elevenlabs-eligibility", {
+      headers: { Accept: "application/json" },
+    })
+      .then((response) => (response.ok ? response.json() : { eligible: false }))
+      .then((data) => data?.eligible === true)
+      .catch(() => false);
+
+    return locationEligibilityPromise;
   };
 
   const updateAvailability = async () => {
@@ -27,11 +40,20 @@
       return;
     }
 
+    const eligibleLocation = await isEligibleLocation();
+
+    if (!desktop.matches || !eligibleLocation) {
+      if (footerLink) footerLink.hidden = true;
+      widget?.remove();
+      widget = null;
+      return;
+    }
+
     if (footerLink) footerLink.hidden = false;
 
-    await loadWidgetScript();
+    const loaded = await loadWidgetScript();
 
-    if (!desktop.matches || widget) return;
+    if (!desktop.matches || !eligibleLocation || !loaded || widget) return;
 
     widget = document.createElement("elevenlabs-convai");
     widget.setAttribute("agent-id", "agent_2201m27khgcjea59k46vr5ty0dq4");

@@ -10,7 +10,7 @@ const LOADER = fs.readFileSync(path.join(__dirname, "..", "elevenlabs-loader.js"
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
-function boot({ width }) {
+function boot({ width, eligible = false }) {
   const footerLink = { hidden: true };
   const scripts = [];
   const widgets = [];
@@ -59,14 +59,18 @@ function boot({ width }) {
   vm.runInNewContext(LOADER, {
     window: { matchMedia: () => media },
     document,
+    fetch: async () => ({
+      ok: true,
+      json: async () => ({ eligible }),
+    }),
   });
 
   return { footerLink, media, scripts, widgets, changeBreakpoint: () => onBreakpointChange() };
 }
 
-test("shows the footer link and widget on desktop without a country lookup", async () => {
-  const desktop = boot({ width: 1200 });
-  const mobile = boot({ width: 1199 });
+test("shows the footer link and widget on eligible desktop visitors", async () => {
+  const desktop = boot({ width: 1200, eligible: true });
+  const mobile = boot({ width: 1199, eligible: true });
   await flush();
   await flush();
 
@@ -79,8 +83,18 @@ test("shows the footer link and widget on desktop without a country lookup", asy
   assert.equal(mobile.scripts.length, 0);
 });
 
+test("hides the footer link and widget outside Hong Kong", async () => {
+  const app = boot({ width: 1440, eligible: false });
+  await flush();
+  await flush();
+
+  assert.equal(app.footerLink.hidden, true);
+  assert.equal(app.widgets.length, 0);
+  assert.equal(app.scripts.length, 0);
+});
+
 test("hides the footer link and removes the widget when the viewport becomes mobile", async () => {
-  const app = boot({ width: 1440 });
+  const app = boot({ width: 1440, eligible: true });
   await flush();
   await flush();
 
