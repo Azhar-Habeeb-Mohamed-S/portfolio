@@ -1720,6 +1720,17 @@ a.link:hover {
   }
 }
 
+@media (min-width: 600px) {
+  .timezone__datetime-inner,
+  .timezone__clock-text {
+    width: max-content;
+  }
+
+  .timezone__date .clock-text {
+    white-space: nowrap;
+  }
+}
+
 /* ==========================================================================
    Local overrides (previously a separate overlay + remote stylesheet import).
    Kept after the base stylesheet so these fixes win the cascade.
