@@ -1738,11 +1738,6 @@ a.link:hover {
   gap: 0;
 }
 
-.timezone__weather-attribution {
-  font-size: 0.75em;
-  line-height: 1.5em;
-}
-
 .timezone__weather:not([hidden]) {
   display: flex;
 }
