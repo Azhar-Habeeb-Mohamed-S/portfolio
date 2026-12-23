@@ -1070,7 +1070,7 @@ a.link:hover {
   overflow: hidden;
 }
 
-/* The digital time/date use a slightly smaller size than the body text */
+/* The digital time, date, and weather match the body text size */
 .clock-text {
   display: flex;
   justify-content: flex-start;
@@ -1080,7 +1080,7 @@ a.link:hover {
   color: var(--copy);
   font-family: var(--font);
   font-weight: 500;
-  font-size: calc(1rem * 0.938);
+  font-size: 1rem;
   font-style: normal;
   letter-spacing: 0.0094em;
   line-height: 1.5em;
