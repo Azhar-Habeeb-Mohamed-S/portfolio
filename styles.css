@@ -1755,11 +1755,11 @@ a.link:hover {
   display: flex;
   flex-flow: column;
   align-items: flex-start;
-  gap: 48px;
+  gap: 24px;
 }
 
 .timezone__datetime {
-  gap: 48px;
+  gap: 24px;
 }
 
 .timezone__weather {
@@ -1784,11 +1784,11 @@ a.link:hover {
 
 @media (min-width: 600px) and (max-width: 1199.98px) {
   .timezone__right > .rt--note {
-    gap: 40px;
+    gap: 20px;
   }
 
   .timezone__datetime {
-    gap: 40px;
+    gap: 20px;
   }
 }
 
