@@ -103,7 +103,7 @@ do not push a partial state.
    - the name, bio and `©2027` appear near the top;
    - project cards show real copy, not `xxx`;
    - the two hairlines animate in when you scroll;
-   - the clock shows the current local time and the hands move;
+   - the clock shows the current Hong Kong time and the hands move;
    - the heart button under the note toggles and survives a reload (a count
      above 0 confirms the Supabase secrets are wired up correctly).
 

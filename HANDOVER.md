@@ -254,12 +254,11 @@ the HTML.
 
 ### 5.1 Live clock (section 1)
 
-- Two `Intl.DateTimeFormat` instances for the visible text: `7:30 PM` and
-  `Nov 17, 2026`. No `timeZone` option is passed, so each visitor sees **their
-  own local time** (the `GMT+8` label is only a label, as in the original).
-  Formatter construction is guarded; plain `Date` fallbacks keep the clock
-  working even where `Intl` is missing or throws.
-- The analogue hands read the hour/minute/second directly from the same `Date`;
+- Two `Intl.DateTimeFormat` instances display Hong Kong time and date, such as
+  `7:30 PM` and `Nov 17, 2026`. The current instant is shifted by Hong Kong's
+  year-round UTC+8 offset and formatted in UTC, independently of the visitor's
+  timezone. UTC `Date` fallbacks keep the clock working if `Intl` is unavailable.
+- The analogue hands read the UTC hour/minute/second from the same shifted `Date`;
   `updateHands()` converts them to degrees and sets `--angle` on each hand.
   (The old `formatToParts` round-trip was removed because a missing part could
   throw.)
@@ -336,8 +335,8 @@ observer code restored.
 
 ### Change the clock
 
-- Timezone: add `timeZone: "Asia/Hong_Kong"` to the three `Intl.DateTimeFormat`
-  options in `script.js`; the label in `index.html` is separate text.
+- Timezone: update the offset in `updateClock()` and the label in `index.html`
+  together; the UTC-based conversion assumes a fixed offset without daylight saving.
 - 24-hour display: set `hour12: false` on `timeFormatter`.
 - Face size/colour: `.clock` and `.clock__hand*` in `styles.css` section 13.
 
@@ -457,7 +456,7 @@ otherwise you may review the previous build.
    - project media at the right aspect ratio;
    - rule above `He/him` and rule above the clock both animate in (instant under
      `prefers-reduced-motion`);
-   - clock shows local time, hands move, date below the clock;
+   - clock shows Hong Kong time, hands move, date below the clock;
    - footer like toggles and persists after reload;
    - no Framer badge, no dead video/GIF requests (favicon path correct).
 4. Confirm the pushed files are identical to the tested ones

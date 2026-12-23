@@ -48,11 +48,9 @@
 
   /* ------------------------------------------------------------------
      1. Live clock
-     The original shows the visitor's own local time ("GMT+8" is only a
-     label), so no `timeZone` option is passed to Intl. Intl is treated as
-     optional: every browser in use supports it, but the fallback below uses
-     plain Date methods so a missing/broken implementation cannot blank the
-     clock.
+     Hong Kong currently observes UTC+8 year-round. Shift the instant by eight
+     hours and use UTC methods for both faces, including the Intl fallback,
+     independently of the visitor's timezone.
      ------------------------------------------------------------------ */
   const timeElement = document.getElementById("clock-time");
   const dateElement = document.getElementById("clock-date");
@@ -63,7 +61,7 @@
       return null;
     }
     try {
-      return new Intl.DateTimeFormat("en-US", options);
+      return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" });
     } catch {
       return null;
     }
@@ -100,22 +98,22 @@
 
   /** Fallback time string when Intl is unavailable ("7:44 PM"). */
   const fallbackTime = (date) => {
-    const hour = date.getHours();
-    const minute = String(date.getMinutes()).padStart(2, "0");
+    const hour = date.getUTCHours();
+    const minute = String(date.getUTCMinutes()).padStart(2, "0");
     return `${hour % 12 || 12}:${minute} ${hour < 12 ? "AM" : "PM"}`;
   };
 
   /** Fallback date string when Intl is unavailable ("Nov 17, 2026"). */
   const fallbackDate = (date) =>
-    `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+    `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
 
   /** Rotates the hour, minute and second hands of the analogue clock. */
   const updateHands = (now) => {
     if (!clockElement) return;
 
-    const hour = now.getHours();
-    const minute = now.getMinutes();
-    const second = now.getSeconds();
+    const hour = now.getUTCHours();
+    const minute = now.getUTCMinutes();
+    const second = now.getUTCSeconds();
     const angles = {
       "clock__hand--hour": ((hour % 12) + minute / 60) * 30,
       "clock__hand--minute": (minute + second / 60) * 6,
@@ -130,7 +128,7 @@
 
   /** Writes the digital time/date and rotates the analogue hands. */
   const updateClock = () => {
-    const now = new Date();
+    const now = new Date(Date.now() + 8 * 60 * 60 * 1000);
     if (timeElement) {
       timeElement.textContent = timeFormatter ? timeFormatter.format(now) : fallbackTime(now);
     }

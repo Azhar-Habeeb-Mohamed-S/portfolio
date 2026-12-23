@@ -111,7 +111,7 @@ function boot(options = {}) {
     rpcValue = 6,
     rpcOk = true,
     intl = undefined, // undefined disables Intl, exercising the fallback path
-    date = { year: 2026, month: 10, day: 18, hour: 16, minute: 3, second: 5 },
+    date = "2026-11-18T08:03:05Z",
     rules: ruleRects = [],
     weather = false,
     weatherData = { current: { temperature_2m: 23.6, weather_code: 3, is_day: 1 } },
@@ -190,27 +190,9 @@ function boot(options = {}) {
     localStorage,
     fetch: fetchStub,
     Intl: intl,
-    Date: class FakeDate {
-      constructor() {
-        Object.assign(this, date);
-      }
-      getHours() {
-        return this.hour;
-      }
-      getMinutes() {
-        return this.minute;
-      }
-      getSeconds() {
-        return this.second;
-      }
-      getMonth() {
-        return this.month;
-      }
-      getDate() {
-        return this.day;
-      }
-      getFullYear() {
-        return this.year;
+    Date: class FakeDate extends Date {
+      static now() {
+        return Date.parse(date);
       }
     },
     setInterval: (fn, ms) => {
@@ -272,6 +254,17 @@ test("clock falls back when the Intl constructor throws", () => {
   const { clockTime, clockDate } = boot({ intl: throwingIntl });
   assert.equal(clockTime.textContent, "4:03 PM");
   assert.equal(clockDate.textContent, "Nov 18, 2026");
+});
+
+test("clock shows Hong Kong date and time across UTC midnight", () => {
+  for (const intl of [Intl, undefined, throwingIntl]) {
+    const { clockTime, clockDate, hands } = boot({ intl, date: "2026-12-31T16:30:45Z" });
+    assert.equal(clockTime.textContent, "12:30 AM");
+    assert.equal(clockDate.textContent, "Jan 1, 2027");
+    assert.equal(hands[".clock__hand--hour"].styles["--angle"], "15deg");
+    assert.equal(hands[".clock__hand--minute"].styles["--angle"], "184.5deg");
+    assert.equal(hands[".clock__hand--second"].styles["--angle"], "270deg");
+  }
 });
 
 test("clock tick is registered once a second", () => {
