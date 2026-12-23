@@ -982,6 +982,10 @@ a.link:hover {
   width: 1px;
 }
 
+.timezone__right > .rt--note > .copy {
+  line-height: 24px;
+}
+
 /* Analogue clock column */
 .timezone__clock-col {
   flex: none;
@@ -1259,7 +1263,13 @@ a.link:hover {
 
   /* Tighter misc bottom padding */
   .miscs {
+    gap: 40px;
     padding: 0 0 80px;
+  }
+
+  /* Misc entries use the same tablet page gutter as projects */
+  .misc__inner {
+    padding: 0 16px;
   }
 
   /* Anchor offset for the info section */
@@ -1305,6 +1315,10 @@ a.link:hover {
 
   .timezone__right > .rt--note {
     flex: 0.35 0 0;
+  }
+
+  .timezone__right > .rt--note > .copy {
+    line-height: 20px;
   }
 
   /* Selected project */
@@ -1496,7 +1510,7 @@ a.link:hover {
   .testimonials {
     flex-direction: column;
     justify-content: flex-start;
-    gap: 1.5em;
+    gap: 24px;
     padding: 0 8px 64px;
   }
 
@@ -1524,6 +1538,10 @@ a.link:hover {
   .timezone__right > .rt--note {
     flex: none;
     width: 100%;
+  }
+
+  .timezone__right > .rt--note > .copy {
+    line-height: 16px;
   }
 
   /* Clock to digital time on narrow screens */
