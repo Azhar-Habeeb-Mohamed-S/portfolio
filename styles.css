@@ -1625,11 +1625,11 @@ a.link:hover {
   }
 
   /* Side project */
-  /* Side-project padding */
+  /* Match the primary project's mobile gutters. */
   .project--side .project__inner {
     justify-content: flex-start;
     gap: 0;
-    padding: 0 8px 16px;
+    padding: 0 8px;
   }
 
   /* Side-project gap */
@@ -1676,7 +1676,7 @@ a.link:hover {
 
   /* Misc */
   .misc__inner {
-    padding: 0 8px 16px;
+    padding: 0 8px;
   }
 
   /* Misc title above the cover */
@@ -1798,7 +1798,7 @@ a.link:hover {
   }
 
   .timezone__datetime {
-    gap: 24px;
+    gap: 16px;
   }
 }
 
