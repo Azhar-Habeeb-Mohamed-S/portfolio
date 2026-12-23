@@ -1,10 +1,11 @@
 /* ==========================================================================
    Azhar - portfolio site
-   The page is almost entirely static CSS. This file only adds the three
-   pieces of behaviour that cannot be expressed in CSS:
+   The page is almost entirely static CSS. This file handles the behaviour
+   that cannot be expressed in CSS:
      1. the live clock (digital time/date + analogue hands)
      2. the hairline rules that draw themselves in on scroll
      3. the single "like" button in the footer
+     4. current Hong Kong weather
    ========================================================================== */
 (() => {
   "use strict";
@@ -149,6 +150,91 @@
       () => {
         clearInterval(timer);
         timer = null;
+      },
+    );
+  }
+
+  /* Current Hong Kong weather, refreshed every 15 minutes. */
+  const weatherElement = document.getElementById("weather");
+  const temperatureElement = document.getElementById("weather-temperature");
+  const conditionElement = document.getElementById("weather-condition");
+
+  if (weatherElement && temperatureElement && conditionElement) {
+    const conditions = {
+      0: "Clear",
+      1: "Mainly clear",
+      2: "Partly cloudy",
+      3: "Cloudy",
+      45: "Fog",
+      48: "Rime fog",
+      51: "Light drizzle",
+      53: "Drizzle",
+      55: "Dense drizzle",
+      56: "Light freezing drizzle",
+      57: "Freezing drizzle",
+      61: "Light rain",
+      63: "Rain",
+      65: "Heavy rain",
+      66: "Light freezing rain",
+      67: "Heavy freezing rain",
+      71: "Light snow",
+      73: "Snow",
+      75: "Heavy snow",
+      77: "Snow grains",
+      80: "Light rain showers",
+      81: "Rain showers",
+      82: "Heavy rain showers",
+      85: "Light snow showers",
+      86: "Heavy snow showers",
+      95: "Thunderstorm",
+      96: "Thunderstorm with hail",
+      99: "Thunderstorm with heavy hail",
+    };
+    const weatherUrl =
+      "https://api.open-meteo.com/v1/forecast?latitude=22.3193&longitude=114.1694" +
+      "&current=temperature_2m,weather_code,is_day&temperature_unit=celsius" +
+      "&timezone=Asia%2FHong_Kong";
+    let timer = null;
+    let generation = 0;
+
+    const updateWeather = async () => {
+      const request = ++generation;
+      try {
+        const response = await fetch(weatherUrl);
+        if (!response.ok) throw new Error(`Weather request failed (${response.status})`);
+        const data = await response.json();
+        const current = data?.current;
+        const condition = conditions[current?.weather_code];
+        if (
+          typeof current?.temperature_2m !== "number" ||
+          !Number.isFinite(current.temperature_2m) ||
+          !Number.isInteger(current.weather_code) ||
+          !Object.hasOwn(conditions, current.weather_code)
+        ) {
+          throw new Error("Invalid weather data");
+        }
+        if (request !== generation) return;
+        const temperature = Math.round(current.temperature_2m);
+        temperatureElement.textContent = `${temperature}°C`;
+        conditionElement.textContent =
+          current.weather_code === 0 && current.is_day === 1 ? "Sunny" : condition;
+        weatherElement.hidden = false;
+      } catch (error) {
+        if (request !== generation) return;
+        weatherElement.hidden = true;
+        console.warn("Could not load Hong Kong weather:", error);
+      }
+    };
+
+    register(
+      () => {
+        updateWeather();
+        timer = setInterval(updateWeather, 15 * 60 * 1000);
+      },
+      () => {
+        clearInterval(timer);
+        timer = null;
+        generation++;
       },
     );
   }

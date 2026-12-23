@@ -17,7 +17,7 @@ format, tests) uses npm packages, but none of it ships to the browser.
 | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `index.html`                   | All page content, one commented section per page section.                                               |
 | `styles.css`                   | All styling, including the local overrides and the reduced-motion rule at the end. No remote `@import`. |
-| `script.js`                    | Clock, scroll-drawn rules, and the like button.                                                         |
+| `script.js`                    | Clock, Hong Kong weather, scroll-drawn rules, and the like button.                                      |
 | `fonts.css` / `fonts/`         | Local Inter font subsets (42 `.woff2` files).                                                           |
 | `images/`                      | Project cover poster and favicons.                                                                      |
 | `supabase-config.js`           | Generated at build time from environment variables (empty by default).                                  |
@@ -31,6 +31,12 @@ format, tests) uses npm packages, but none of it ships to the browser.
 
 All asset paths are relative, so the page works from disk, from any static
 server, and from the GitHub Pages site root.
+
+The weather display fetches current Hong Kong conditions from Open-Meteo every
+15 minutes and is hidden when data is unavailable. The free API is for
+non-commercial use; check Open-Meteo's terms before commercial deployment.
+Weather data is adapted from [Open-Meteo](https://open-meteo.com/) under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ---
 

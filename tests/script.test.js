@@ -27,6 +27,7 @@ function makeElement(options = {}) {
 
   return {
     textContent: options.textContent ?? "",
+    hidden: options.hidden ?? false,
     styles,
     classes,
     attrs,
@@ -99,7 +100,7 @@ const SUPABASE_CONFIG = {
 /**
  * Boots script.js against stubs and returns handles for assertions.
  * Options: config, storedLike, readRows, readOk, rpcValue, rpcOk, intl, date,
- *          rules (array of rect objects).
+ *          rules (array of rect objects), weather and weather response options.
  */
 function boot(options = {}) {
   const {
@@ -112,10 +113,17 @@ function boot(options = {}) {
     intl = undefined, // undefined disables Intl, exercising the fallback path
     date = { year: 2026, month: 10, day: 18, hour: 16, minute: 3, second: 5 },
     rules: ruleRects = [],
+    weather = false,
+    weatherData = { current: { temperature_2m: 23.6, weather_code: 3, is_day: 1 } },
+    weatherOk = true,
+    weatherError = false,
   } = options;
 
   const clockTime = makeElement();
   const clockDate = makeElement();
+  const weatherElement = weather ? makeElement({ hidden: true }) : null;
+  const weatherTemperature = weather ? makeElement() : null;
+  const weatherCondition = weather ? makeElement() : null;
   const hands = {
     ".clock__hand--hour": makeElement(),
     ".clock__hand--minute": makeElement(),
@@ -129,6 +137,11 @@ function boot(options = {}) {
   const fetchCalls = [];
   const fetchStub = async (url, init) => {
     fetchCalls.push({ url, init });
+    if (url.includes("api.open-meteo.com")) {
+      if (weatherError) throw new Error("Network unavailable");
+      if (!weatherOk) return { ok: false, status: 503 };
+      return { ok: true, status: 200, json: async () => weatherData };
+    }
     if (url.includes("/rest/v1/site_likes?")) {
       if (!readOk) return { ok: false, status: 500 };
       return { ok: true, status: 200, json: async () => readRows };
@@ -150,7 +163,14 @@ function boot(options = {}) {
 
   const sandbox = {
     document: {
-      getElementById: (id) => ({ "clock-time": clockTime, "clock-date": clockDate })[id] ?? null,
+      getElementById: (id) =>
+        ({
+          "clock-time": clockTime,
+          "clock-date": clockDate,
+          weather: weatherElement,
+          "weather-temperature": weatherTemperature,
+          "weather-condition": weatherCondition,
+        })[id] ?? null,
       querySelector: (selector) =>
         ({ ".clock": clock, ".like-button": likeButton })[selector] ?? null,
       querySelectorAll: (selector) => (selector === ".rule" ? rules : []),
@@ -222,6 +242,9 @@ function boot(options = {}) {
     intervals,
     frames,
     windowListeners,
+    weatherElement,
+    weatherTemperature,
+    weatherCondition,
   };
 }
 
@@ -270,6 +293,57 @@ test("timers and listeners are suspended on pagehide and resumed on pageshow", (
   assert.equal(b.intervals.length, 2, "a fresh interval starts on bfcache restore");
   assert.equal(b.intervals[1].active, true);
   assert.equal(b.windowListeners.scroll.length, 1, "scroll listener is re-added");
+});
+
+/* ------------------------------------------------------------------ */
+/* Hong Kong weather                                                   */
+/* ------------------------------------------------------------------ */
+
+test("weather shows rounded Celsius and a readable current condition", async () => {
+  const b = boot({ weather: true });
+  await flush();
+
+  assert.equal(b.weatherElement.hidden, false);
+  assert.equal(b.weatherTemperature.textContent, "24°C");
+  assert.equal(b.weatherCondition.textContent, "Cloudy");
+  assert.match(b.fetchCalls[0].url, /latitude=22\.3193&longitude=114\.1694/);
+  assert.match(b.fetchCalls[0].url, /timezone=Asia%2FHong_Kong/);
+});
+
+test("clear daytime conditions are shown as sunny", async () => {
+  const b = boot({
+    weather: true,
+    weatherData: { current: { temperature_2m: 21, weather_code: 0, is_day: 1 } },
+  });
+  await flush();
+
+  assert.equal(b.weatherCondition.textContent, "Sunny");
+});
+
+test("weather stays hidden when the request fails or data is invalid", async (t) => {
+  for (const options of [
+    { weatherOk: false },
+    { weatherError: true },
+    { weatherData: { current: { temperature_2m: "warm", weather_code: 0 } } },
+  ]) {
+    await t.test(JSON.stringify(options), async () => {
+      const b = boot({ weather: true, ...options });
+      await flush();
+      assert.equal(b.weatherElement.hidden, true);
+    });
+  }
+});
+
+test("weather refreshes every 15 minutes", async () => {
+  const b = boot({ weather: true });
+  await flush();
+  const weatherTimer = b.intervals.find((interval) => interval.ms === 15 * 60 * 1000);
+  assert.ok(weatherTimer);
+
+  weatherTimer.fn();
+  await flush();
+
+  assert.equal(b.fetchCalls.filter((call) => call.url.includes("api.open-meteo.com")).length, 2);
 });
 
 /* ------------------------------------------------------------------ */

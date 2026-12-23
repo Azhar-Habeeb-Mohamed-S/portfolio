@@ -1729,6 +1729,19 @@ a.link:hover {
   gap: 48px;
 }
 
+.timezone__datetime {
+  gap: 48px;
+}
+
+.timezone__weather {
+  flex-flow: column;
+  gap: 0;
+}
+
+.timezone__weather:not([hidden]) {
+  display: flex;
+}
+
 .like-button {
   display: inline-flex;
   align-items: center;
@@ -1744,10 +1757,18 @@ a.link:hover {
   .timezone__right > .rt--note {
     gap: 40px;
   }
+
+  .timezone__datetime {
+    gap: 40px;
+  }
 }
 
 @media (max-width: 599.98px) {
   .timezone__right > .rt--note {
+    gap: 24px;
+  }
+
+  .timezone__datetime {
     gap: 24px;
   }
 }
