@@ -47,7 +47,8 @@ python -m http.server 8123 --bind 0.0.0.0
 | `tests/`                             | —        | Node and Python standard-library tests for site behavior and info lists.                            |
 | `scripts/verify.py`                  | —        | Structural sanity checks (HTML/CSS/assets).                                                         |
 | `scripts/generate-config.js`         | —        | Writes `supabase-config.js` from `.env` / environment.                                              |
-| `.github/workflows/ci.yml`           | —        | Lint, format, tests, structure checks and Chromium browser tests.                                   |
+| `.github/workflows/ci.yml`           | —        | Lint, format, tests, structure checks and Chromium and WebKit browser tests.                        |
+| `.github/workflows/codeql.yml`       | —        | CodeQL scanning for JavaScript and Python.                                                          |
 | `.github/workflows/likes-health.yml` | —        | Scheduled live Like health check.                                                                   |
 | `.gitattributes`                     | —        | Forces LF line endings and marks media as binary.                                                   |
 | `.gitignore`                         | —        | Editor/OS noise, `node_modules/`, `.env`, generated config.                                         |

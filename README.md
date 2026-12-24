@@ -15,20 +15,21 @@ The **published site is fully static**: plain HTML, CSS and JavaScript, with no
 framework, no build step and no runtime dependencies. Local tooling (lint,
 format, tests) uses npm packages, but none of it ships to the browser.
 
-| File                         | Purpose                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------ |
-| `index.html`                 | All page content, one commented section per page section.                      |
-| `styles.css`                 | All styling, responsive rules and reduced-motion support. No remote `@import`. |
-| `script.js`                  | Clock, Hong Kong weather, scroll-drawn rules, and the like button.             |
-| `fonts.css` / `fonts/`       | Local Inter font subsets (42 `.woff2` files).                                  |
-| `images/`                    | Project cover poster and favicons.                                             |
-| `supabase-config.js`         | Generated browser config with public Supabase defaults.                        |
-| `SUPABASE.md`                | Supabase setup, SQL, security notes and the read-only audit query.             |
-| `HANDOVER.md`                | Full design/implementation reference.                                          |
-| `tests/`                     | Unit tests for the clock, rules, like button and ElevenLabs visibility.        |
-| `scripts/verify.py`          | Structural sanity checks (HTML, CSS, local assets).                            |
-| `scripts/generate-config.js` | Generates `supabase-config.js` from env vars / `.env`.                         |
-| `.github/workflows/ci.yml`   | Lint, tests, structure checks and Chromium browser tests on push/PR.           |
+| File                           | Purpose                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| `index.html`                   | All page content, one commented section per page section.                      |
+| `styles.css`                   | All styling, responsive rules and reduced-motion support. No remote `@import`. |
+| `script.js`                    | Clock, Hong Kong weather, scroll-drawn rules, and the like button.             |
+| `fonts.css` / `fonts/`         | Local Inter font subsets (42 `.woff2` files).                                  |
+| `images/`                      | Project cover poster and favicons.                                             |
+| `supabase-config.js`           | Generated browser config with public Supabase defaults.                        |
+| `SUPABASE.md`                  | Supabase setup, SQL, security notes and the read-only audit query.             |
+| `HANDOVER.md`                  | Full design/implementation reference.                                          |
+| `tests/`                       | Unit tests for the clock, rules, like button and ElevenLabs visibility.        |
+| `scripts/verify.py`            | Structural sanity checks (HTML, CSS, local assets).                            |
+| `scripts/generate-config.js`   | Generates `supabase-config.js` from env vars / `.env`.                         |
+| `.github/workflows/ci.yml`     | Lint, tests, structure checks and browser tests on push/PR.                    |
+| `.github/workflows/codeql.yml` | Code scanning for JavaScript and Python.                                       |
 
 All asset paths are relative, so the page works from disk, from any static
 server, and from the GitHub Pages site root.
@@ -67,9 +68,10 @@ recommended so network behaviour matches production.
 | `python scripts/verify.py` | HTML structure, CSS braces, local assets, no inline styles/remote CSS.  |
 | `npm run check`            | lint + format:check + test.                                             |
 
-CI runs the non-browser checks and Chromium browser tests on push and pull
-request. Install Playwright browser engines before running the browser suite
-locally. WebKit remains an optional local check and is not run in CI.
+CI runs the non-browser checks and Chromium and WebKit browser tests on push
+and pull request. Install Playwright browser engines before running the browser
+suite locally. CodeQL scans JavaScript and Python on push, pull request and a
+weekly schedule.
 
 The JavaScript tests boot the real scripts in a `vm` context with small DOM/fetch
 stubs. They cover the clock (including the no-`Intl` fallback), scroll rules, the like
