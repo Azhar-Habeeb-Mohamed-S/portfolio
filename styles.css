@@ -156,7 +156,7 @@ a {
     "cv04" on,
     "cv11" on;
 
-  --paragraph-spacing: var(--space-20);
+  --paragraph-spacing: 1.5em;
 }
 
 /* Body copy colour */
@@ -169,7 +169,7 @@ a {
   color: var(--label);
 }
 
-/* Framer keeps a 20px gap between consecutive paragraphs */
+/* Keep one text line between consecutive paragraphs. */
 .copy + .copy {
   margin-top: var(--paragraph-spacing);
 }
@@ -407,7 +407,6 @@ a.link:hover {
   flex-flow: row;
   place-content: center flex-start;
   align-items: center;
-  gap: var(--space-12);
   flex: none;
   width: 100%;
   height: min-content;
@@ -647,7 +646,7 @@ a.link:hover {
   flex-flow: row;
   place-content: flex-start;
   align-items: flex-start;
-  gap: var(--space-4);
+  gap: 0;
   flex: none;
   width: 100%;
   height: min-content;
@@ -876,7 +875,7 @@ a.link:hover {
 }
 
 .info__list {
-  margin: var(--space-20) 0 0;
+  margin: var(--space-24) 0 0;
   padding: 0;
   list-style: disc;
 }
@@ -1333,6 +1332,14 @@ a.link:hover {
     gap: var(--space-20);
   }
 
+  .info__group + .info__group {
+    margin-top: var(--space-20);
+  }
+
+  .info__list {
+    margin-top: var(--space-20);
+  }
+
   /* Timezone padding */
   .timezone {
     padding: var(--space-40) var(--space-16) var(--space-160);
@@ -1356,6 +1363,7 @@ a.link:hover {
      its full 65% stack on the left. */
   .timezone__inner {
     flex: 0.65 0 0;
+    gap: var(--space-20);
   }
 
   .timezone__right > .rt--note {
@@ -1514,7 +1522,11 @@ a.link:hover {
   .miscs {
     order: 2;
     gap: var(--space-16);
-    padding: 0 0 var(--space-48);
+    padding: 0 0 var(--space-64);
+  }
+
+  .misc + .misc {
+    margin-top: var(--space-16);
   }
 
   /* Misc entries stack after the heading */
@@ -1537,7 +1549,11 @@ a.link:hover {
     flex-direction: column;
     justify-content: flex-start;
     gap: var(--space-16);
-    padding: var(--space-32) var(--space-8) var(--space-24);
+    padding: var(--space-32) var(--space-8) var(--space-16);
+  }
+
+  .info__group + .info__group {
+    margin-top: var(--space-16);
   }
 
   .info__list {
@@ -1548,7 +1564,7 @@ a.link:hover {
   .info__inner {
     flex-direction: column;
     justify-content: flex-start;
-    gap: var(--space-24);
+    gap: var(--space-16);
   }
 
   /* Full-width bio and time/date */
@@ -1563,14 +1579,13 @@ a.link:hover {
   .testimonials {
     flex-direction: column;
     justify-content: flex-start;
-    gap: var(--space-24);
+    gap: var(--space-16);
     padding: 0 var(--space-8) var(--space-64);
   }
 
   /* List gaps */
-  .testimonials__list,
-  .timezone__inner {
-    gap: var(--space-24);
+  .testimonials__list {
+    gap: var(--space-16);
   }
 
   /* Timezone stacks */
@@ -1584,7 +1599,7 @@ a.link:hover {
   /* The clock stack and the note stack vertically on mobile. */
   .timezone__right {
     flex-direction: column;
-    gap: var(--space-24);
+    gap: var(--space-16);
   }
 
   .timezone__inner,
@@ -1694,7 +1709,6 @@ a.link:hover {
   .project__top {
     flex-direction: column;
     justify-content: flex-start;
-    gap: var(--space-32);
   }
 
   /* Side-project media ratio */
@@ -1735,7 +1749,6 @@ a.link:hover {
   /* Misc title above the cover */
   .misc__top {
     flex-direction: column;
-    gap: var(--space-16);
   }
 
   /* Cover + credits stack */
@@ -1847,7 +1860,7 @@ a.link:hover {
 
 @media (max-width: 599.98px) {
   .timezone__right > .rt--note {
-    gap: var(--space-24);
+    gap: var(--space-16);
   }
 
   .timezone__datetime {

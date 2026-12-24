@@ -182,6 +182,9 @@ an empty year cell. The “Side projects” heading is hidden on desktop.
 **Misc** (`section.miscs`) — two `.misc` blocks: a cover (grey poster layer +
 empty image layer), a paragraph, and a short meta list. Cover ratio
 **0.876667** desktop / **0.8975** tablet.
+On mobile, side-project and Misc entries are 32 px apart. The visible Misc
+heading remains 16 px above the first entry, and the group has 64 px bottom
+padding. Consecutive copy paragraphs use one 22.5 px text line of spacing.
 
 ### 4.4 Info — `section.info`
 
@@ -194,9 +197,10 @@ empty image layer), a paragraph, and a short meta list. Cover ratio
      Explorations, Communities, Podcasts).
 
 The biography uses separate paragraphs; Socials and the reference groups use
-headings and lists. Each heading has a 20 px gap before its list on desktop and
-tablet, and 16 px on mobile. Reference groups have 24 px between them at every
-breakpoint. Experience entries retain one blank text line between them.
+headings and lists. Heading-to-list gaps are 24 px desktop / 20 px tablet /
+16 px mobile; reference groups use the same respective gaps. Experience
+entries retain one blank text line between them. On mobile, the info row has
+16 px bottom padding and the biography and reference lists are 16 px apart.
 
 The section has `scroll-margin-top: 56px` so anchor jumps clear the top edge.
 
@@ -232,17 +236,17 @@ aspect-ratio: 1 / 1`) on very narrow phones.
    edge.
 
 Layout gaps, margins and padding use a **4 px spacing scale**; the 15 px base
-font and its 22.5 px line height remain independent. The digital time/date
-spacing comes from `.timezone__datetime`: **24 px** desktop / **20 px** tablet /
+font and its 22.5 px line height remain independent. Both the clock-to-time
+and time-to-weather gaps are **24 px** desktop / **20 px** tablet /
 **16 px** mobile. The note and like-button stack uses a **24 px** desktop /
-**20 px** tablet / **24 px** mobile gap. The note's markup has no stray
+**20 px** tablet / **16 px** mobile gap. The note's markup has no stray
 indentation text nodes (the container uses `white-space: pre`).
 
 ### 4.8 Like button — `.like-button`
 
 The single like button (heart + count) is the last child of the `.rt--note`
-column, directly under the note copy with a 24 px top margin. It inherits the
-note's left edge at every width, so it lines up on desktop, tablet and mobile.
+column, after the note, footer links and email. It inherits the note's left edge
+at every width, so it lines up on desktop, tablet and mobile.
 There are **no** per-project like buttons and no separate footer element. The
 heart SVG has a **2.5** stroke width. A global `button` reset plus the
 `.like-button` rules in the local override block of `styles.css` keep the native
