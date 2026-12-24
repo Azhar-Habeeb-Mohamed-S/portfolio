@@ -7,8 +7,8 @@ state. The guide below also covers setting up a different Supabase project.
 The migration in `supabase/migrations/20260705000000_idempotent_likes.sql`
 passed isolated PostgreSQL 16 tests using the documented legacy setup. The
 owner reported running it successfully in the live SQL Editor, and the
-matching frontend is on `main`. A live Like click has since reported a
-failure; its cause and the live API configuration have not been confirmed.
+matching frontend is on `main`. The owner subsequently confirmed a Like saved
+successfully; the cause of an earlier reported failure remains unconfirmed.
 
 ---
 
@@ -146,7 +146,10 @@ Confirm the live Like button works before considering the setup verified.
 The operation table retains IDs and outcomes so retries, including after reload,
 cannot apply the same change twice. It will grow with usage; deleting entries
 can make a delayed retry apply again, so do not prune it without a deliberate
-retention/reconciliation design.
+retention/reconciliation design. Monitor the table's row count and storage in
+Supabase. Before implementing retention, define a maximum retry age, ensure old
+clients cannot submit expired IDs as new operations, and test reconciliation
+and concurrent retries; review and approve any production migration separately.
 
 **Rollback:** first roll back the frontend to a version using the legacy RPC.
 Keep the new function and operation records while any new-version clients could

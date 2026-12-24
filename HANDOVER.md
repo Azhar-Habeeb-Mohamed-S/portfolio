@@ -17,10 +17,11 @@ A one-page personal portfolio, rebuilt as a **1:1 static copy** of
 | What is it?    | Three hand-written files — `index.html`, `styles.css`, `script.js` — plus font and image assets.                                                                                               |
 | Dependencies   | One optional external script: the ElevenLabs conversational-agent embed (`unpkg.com/@elevenlabs/convai-widget-embed`). The page works without it; only the “Talk to an agent” pill disappears. |
 | Hosting        | Vercel is primary; GitHub Pages is a limited, branch-published secondary site.                                                                                                                 |
-| How to publish | After the owner applies the validated migration, pushing `main` can publish both sites.                                                                                                        |
+| How to publish | Pushing `main` can publish both sites; verify the deployed commit and CI status.                                                                                                               |
 
 You can open `index.html` directly from disk, or serve the folder with any static
-file server. There is no server-side code and no production database in this repo.
+file server. The Vercel-only handlers are in `api/`; the production database
+is hosted separately on Supabase.
 
 ```
 python -m http.server 8123 --bind 0.0.0.0
@@ -31,24 +32,25 @@ python -m http.server 8123 --bind 0.0.0.0
 
 ## 2. File map
 
-| Path                           | Size     | Role                                                                                                |
-| ------------------------------ | -------- | --------------------------------------------------------------------------------------------------- |
-| `index.html`                   | ~29 KB   | All page content. One `<section>` per page section, every block commented.                          |
-| `styles.css`                   | —        | All styling: numbered sections, responsive rules and reduced motion; no remote import.              |
-| `script.js`                    | ~8 KB    | Three behaviours: live clock, rule reveal animation, footer like button (localStorage or Supabase). |
-| `supabase-config.js`           | —        | Generated browser config with tracked public Supabase defaults.                                     |
-| `SUPABASE.md`                  | —        | First-time setup, SQL, security notes and the read-only RLS/RPC audit query.                        |
-| `fonts.css` / `fonts/`         | 42 files | Local Inter subsets.                                                                                |
-| `images/`                      | 3 PNGs   | Grey poster and two favicons. The portrait slot is intentionally empty.                             |
-| `README.md`                    | —        | Project overview, scripts, env setup and deployment.                                                |
-| `HANDOVER.md`                  | —        | This document.                                                                                      |
-| `tests/`                       | —        | Node and Python standard-library tests for site behavior and info lists.                            |
-| `scripts/verify.py`            | —        | Structural sanity checks (HTML/CSS/assets).                                                         |
-| `scripts/generate-config.js`   | —        | Writes `supabase-config.js` from `.env` / environment.                                              |
-| `.github/workflows/ci.yml`     | —        | Lint, format, tests and structure checks.                                                           |
-| `.github/workflows/deploy.yml` | —        | Legacy custom workflow; Pages currently publishes directly from the branch.                         |
-| `.gitattributes`               | —        | Forces LF line endings and marks media as binary.                                                   |
-| `.gitignore`                   | —        | Editor/OS noise, `node_modules/`, `.env`, generated config.                                         |
+| Path                                 | Size     | Role                                                                                                |
+| ------------------------------------ | -------- | --------------------------------------------------------------------------------------------------- |
+| `index.html`                         | ~29 KB   | All page content. One `<section>` per page section, every block commented.                          |
+| `styles.css`                         | —        | All styling: numbered sections, responsive rules and reduced motion; no remote import.              |
+| `script.js`                          | ~8 KB    | Three behaviours: live clock, rule reveal animation, footer like button (localStorage or Supabase). |
+| `api/`                               | —        | Vercel serverless country and ElevenLabs eligibility handlers.                                      |
+| `supabase-config.js`                 | —        | Generated browser config with tracked public Supabase defaults.                                     |
+| `SUPABASE.md`                        | —        | First-time setup, SQL, security notes and the read-only RLS/RPC audit query.                        |
+| `fonts.css` / `fonts/`               | 42 files | Local Inter subsets.                                                                                |
+| `images/`                            | 3 PNGs   | Grey poster and two favicons. The portrait slot is intentionally empty.                             |
+| `README.md`                          | —        | Project overview, scripts, env setup and deployment.                                                |
+| `HANDOVER.md`                        | —        | This document.                                                                                      |
+| `tests/`                             | —        | Node and Python standard-library tests for site behavior and info lists.                            |
+| `scripts/verify.py`                  | —        | Structural sanity checks (HTML/CSS/assets).                                                         |
+| `scripts/generate-config.js`         | —        | Writes `supabase-config.js` from `.env` / environment.                                              |
+| `.github/workflows/ci.yml`           | —        | Lint, format, tests, structure checks and Chromium browser tests.                                   |
+| `.github/workflows/likes-health.yml` | —        | Scheduled live Like health check.                                                                   |
+| `.gitattributes`                     | —        | Forces LF line endings and marks media as binary.                                                   |
+| `.gitignore`                         | —        | Editor/OS noise, `node_modules/`, `.env`, generated config.                                         |
 
 `supabase-config.js` is the only generated file; it is not real source.
 
@@ -423,13 +425,12 @@ either way.
 
 ### Deploy
 
-Vercel builds the primary site. GitHub Pages currently publishes the tracked
-`main` branch directly; the legacy custom workflow is not its configured
-publishing source. The pending Pages frontend requests the ElevenLabs
-eligibility API from Vercel, which must be publicly reachable. Its configured
-URL comes from the repository homepage metadata and has not been verified
-against the live deployment. Before pushing the current frontend, complete the
-migration rollout described in `SUPABASE.md`. Check Pages with:
+Vercel builds the primary site. GitHub Pages publishes the tracked `main`
+branch directly and requests the ElevenLabs eligibility API from Vercel. The
+owner confirmed that the widget worked on Pages. The URL is configured in
+`elevenlabs-loader.js`; verify it remains publicly reachable after changes.
+The owner reported applying the migration described in `SUPABASE.md`. Compare
+the Pages build commit with `main` after each deployment:
 
 ```powershell
 gh api repos/Azhar-Habeeb-Mohamed-S/portfolio/pages/builds/latest --jq '{status, commit}'

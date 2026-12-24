@@ -1,9 +1,9 @@
 # Client setup guide
 
 The frontend is on `main`, and the owner reported running the Supabase
-migration in the live SQL Editor. A live Like click has reported a failure;
-the cause is not yet confirmed. See [`SUPABASE.md`](SUPABASE.md) for setup
-and security checks.
+migration in the live SQL Editor and subsequently saving a Like successfully.
+The cause of an earlier failure remains unconfirmed. See
+[`SUPABASE.md`](SUPABASE.md) for setup and security checks.
 
 Do them in order.
 
@@ -66,7 +66,8 @@ To use a different Supabase project, set these values in the Vercel project:
 Pages publishes the tracked `main` branch directly and does not generate
 configuration from Actions secrets. The frontend requests the ElevenLabs
 eligibility API from Vercel; verify the configured Vercel URL is publicly
-reachable. This integration has not been verified on the live site.
+reachable. The owner confirmed that the widget worked on GitHub Pages; check
+it again after changes to the integration.
 
 ---
 
@@ -127,4 +128,4 @@ npm run format       # auto-format all source files
 - The site uses public browser configuration; database RLS and RPC permissions
   are the security boundary.
 - Vercel is primary; Pages is a limited static secondary deployment.
-- Investigate the reported live Like failure before treating likes as verified.
+- Monitor the Like button and investigate if the reported failure recurs.

@@ -1,7 +1,6 @@
 name: CI
 
-# Quality gates for the static site: JS/CSS/HTML linting, formatting,
-# unit tests and dependency-free sanity checks.
+# Quality gates for the static site, including Chromium browser tests.
 on:
   push:
     branches: [main]
@@ -45,3 +44,9 @@ jobs:
 
       - name: Structure and stylesheet checks
         run: python scripts/verify.py
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Chromium browser tests
+        run: npx playwright test --project=chromium
