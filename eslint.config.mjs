@@ -15,7 +15,7 @@ export default [
     },
   },
   {
-    files: ["api/**/*.js", "tests/**/*.js", "scripts/**/*.js"],
+    files: ["api/**/*.js", "tests/**/*.js", "scripts/**/*.js", "playwright.config.js"],
     languageOptions: {
       ecmaVersion: 2022,
       globals: { ...globals.node },

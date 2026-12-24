@@ -1,6 +1,10 @@
 (() => {
   const desktop = window.matchMedia("(min-width: 1200px)");
   const footerLink = document.querySelector("#elevenlabs-footer-link");
+  const eligibilityEndpoint =
+    window.location.origin === "https://azhar-habeeb-mohamed-s.github.io"
+      ? "https://portfolio-mu-five-g7pjgnktnh.vercel.app/api/elevenlabs-eligibility"
+      : "/api/elevenlabs-eligibility";
   let widgetScriptPromise;
   let locationEligibilityPromise;
   let widget;
@@ -22,7 +26,7 @@
   };
 
   const isEligibleLocation = () => {
-    locationEligibilityPromise ??= fetch("/api/elevenlabs-eligibility", {
+    locationEligibilityPromise ??= fetch(eligibilityEndpoint, {
       headers: { Accept: "application/json" },
     })
       .then((response) => (response.ok ? response.json() : { eligible: false }))

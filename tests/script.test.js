@@ -110,6 +110,9 @@ function boot(options = {}) {
     readOk = true,
     rpcValue = 6,
     rpcOk = true,
+    rpcStatus = "applied",
+    fetchOverride,
+    sharedStore,
     intl = undefined, // undefined disables Intl, exercising the fallback path
     date = "2026-11-18T08:03:05Z",
     rules: ruleRects = [],
@@ -132,11 +135,15 @@ function boot(options = {}) {
   const clock = makeElement({ children: hands });
   const likeCount = makeElement({ textContent: "0" });
   const likeButton = makeElement({ children: { ".like-count": likeCount } });
+  const likeStatus = makeElement({ hidden: true });
+  const likeRetry = makeElement({ hidden: true });
   const rules = ruleRects.map((rect) => makeElement({ rect }));
 
   const fetchCalls = [];
+  let currentRows = readRows;
   const fetchStub = async (url, init) => {
     fetchCalls.push({ url, init });
+    if (fetchOverride) return fetchOverride(url, init);
     if (url.includes("api.open-meteo.com")) {
       if (weatherError) throw new Error("Network unavailable");
       if (!weatherOk) return { ok: false, status: 503 };
@@ -144,13 +151,14 @@ function boot(options = {}) {
     }
     if (url.includes("/rest/v1/site_likes?")) {
       if (!readOk) return { ok: false, status: 500 };
-      return { ok: true, status: 200, json: async () => readRows };
+      return { ok: true, status: 200, json: async () => currentRows };
     }
     if (!rpcOk) return { ok: false, status: 500 };
-    return { ok: true, status: 200, json: async () => rpcValue };
+    if (rpcStatus === "applied") currentRows = [{ count: rpcValue }];
+    return { ok: true, status: 200, json: async () => ({ status: rpcStatus, count: rpcValue }) };
   };
 
-  const store = new Map();
+  const store = sharedStore ?? new Map();
   if (storedLike !== undefined) store.set("azhar-site-like", storedLike);
   const localStorage = {
     getItem: (key) => (store.has(key) ? store.get(key) : null),
@@ -172,7 +180,12 @@ function boot(options = {}) {
           "weather-condition": weatherCondition,
         })[id] ?? null,
       querySelector: (selector) =>
-        ({ ".clock": clock, ".like-button": likeButton })[selector] ?? null,
+        ({
+          ".clock": clock,
+          ".like-button": likeButton,
+          ".like-status": likeStatus,
+          ".like-retry": likeRetry,
+        })[selector] ?? null,
       querySelectorAll: (selector) => (selector === ".rule" ? rules : []),
     },
     window: {
@@ -189,6 +202,10 @@ function boot(options = {}) {
     },
     localStorage,
     fetch: fetchStub,
+    crypto: { randomUUID: () => "b7ffea48-0752-4c36-aad0-15a130e38712" },
+    AbortController,
+    setTimeout,
+    clearTimeout,
     Intl: intl,
     Date: class FakeDate extends Date {
       static now() {
@@ -217,6 +234,8 @@ function boot(options = {}) {
     hands,
     likeButton,
     likeCount,
+    likeStatus,
+    likeRetry,
     rules,
     ruleRects,
     fetchCalls,
@@ -377,7 +396,7 @@ test("like uses the server value as authoritative on success", async () => {
   assert.equal(b.likeButton.attrs["aria-pressed"], "true");
   assert.equal(b.likeButton.attrs["aria-label"], "Unlike this site");
   assert.equal(JSON.parse(b.store.get("azhar-site-like")).count, 7);
-  assert.equal(b.fetchCalls.length, 2);
+  assert.equal(b.fetchCalls.length, 3);
 });
 
 test("unlike decrements and restores the label", async () => {
@@ -395,14 +414,15 @@ test("unlike decrements and restores the label", async () => {
   assert.equal(b.likeButton.attrs["aria-label"], "Like this site");
 });
 
-test("failed RPC rolls back to the exact pre-click count", async () => {
-  const b = boot({ config: SUPABASE_CONFIG, readRows: [{ count: 5 }], rpcOk: false });
+test("rejected RPC preserves the previous state and reports the failure", async () => {
+  const b = boot({ config: SUPABASE_CONFIG, readRows: [{ count: 5 }], rpcStatus: "rejected" });
   await flush();
   await b.likeButton.dispatch("click");
 
   assert.equal(b.likeCount.textContent, "5", "optimistic +1 is undone exactly");
   assert.equal(JSON.parse(b.store.get("azhar-site-like")).count, 5);
-  assert.equal(b.likeButton.attrs["aria-pressed"], "true", "liked flag still toggles");
+  assert.equal(b.likeButton.attrs["aria-pressed"], "false");
+  assert.match(b.likeStatus.textContent, /not saved/);
 });
 
 test("rollback is correct when an optimistic decrement would be clamped at zero", async () => {
@@ -411,7 +431,7 @@ test("rollback is correct when an optimistic decrement would be clamped at zero"
     config: SUPABASE_CONFIG,
     storedLike: JSON.stringify({ liked: true, count: 0 }),
     readRows: [{ count: 0 }],
-    rpcOk: false,
+    rpcStatus: "rejected",
   });
   await flush();
   await b.likeButton.dispatch("click");
@@ -420,12 +440,116 @@ test("rollback is correct when an optimistic decrement would be clamped at zero"
   assert.equal(JSON.parse(b.store.get("azhar-site-like")).count, 0);
 });
 
+test("ambiguous response retries the same operation after refresh", async () => {
+  let attempts = 0;
+  const operations = [];
+  const store = new Map();
+  const fetchOverride = async (url, init) => {
+    if (url.includes("/rpc/")) {
+      operations.push(JSON.parse(init.body));
+      if (++attempts === 1) throw new Error("Response lost");
+      return { ok: true, json: async () => ({ status: "applied", count: 6 }) };
+    }
+    return { ok: true, json: async () => [{ count: attempts ? 6 : 5 }] };
+  };
+  const b = boot({ config: SUPABASE_CONFIG, fetchOverride, sharedStore: store });
+  await flush();
+  await b.likeButton.dispatch("click");
+  assert.equal(b.likeCount.textContent, "5");
+  assert.equal(b.likeButton.attrs["aria-pressed"], "false");
+  assert.equal(b.likeButton.disabled, true);
+  assert.match(b.likeStatus.textContent, /may have been saved/);
+
+  const reloaded = boot({ config: SUPABASE_CONFIG, fetchOverride, sharedStore: store });
+  await flush();
+  assert.deepEqual(operations[0], operations[1]);
+  assert.equal(reloaded.likeCount.textContent, "6");
+  assert.equal(reloaded.likeButton.attrs["aria-pressed"], "true");
+  assert.equal(JSON.parse(store.get("azhar-site-like")).pending, null);
+});
+
+test("reconciling a rejected operation preserves the previous state", async () => {
+  const operations = [];
+  const fetchOverride = async (url, init) => {
+    if (!url.includes("/rpc/")) return { ok: true, json: async () => [{ count: 5 }] };
+    operations.push(JSON.parse(init.body));
+    if (operations.length === 1) throw new Error("Response lost");
+    return { ok: true, json: async () => ({ status: "rejected", count: 5 }) };
+  };
+  const b = boot({ config: SUPABASE_CONFIG, fetchOverride });
+  await flush();
+  await b.likeButton.dispatch("click");
+  await b.likeRetry.dispatch("click");
+  assert.deepEqual(operations[0], operations[1]);
+  assert.equal(b.likeCount.textContent, "5");
+  assert.equal(b.likeButton.attrs["aria-pressed"], "false");
+  assert.equal(b.likeButton.disabled, false);
+  assert.match(b.likeStatus.textContent, /not saved/);
+  assert.equal(JSON.parse(b.store.get("azhar-site-like")).pending, null);
+});
+
+test("initial read prevents clicks until it completes", async () => {
+  let resolveRead;
+  const b = boot({
+    config: SUPABASE_CONFIG,
+    fetchOverride: () =>
+      new Promise((resolve) => {
+        resolveRead = resolve;
+      }),
+  });
+  assert.equal(b.likeButton.disabled, true);
+  await b.likeButton.dispatch("click");
+  assert.equal(b.fetchCalls.length, 1);
+  resolveRead({ ok: true, json: async () => [{ count: 5 }] });
+  await flush();
+  assert.equal(b.likeButton.disabled, false);
+  assert.equal(b.likeCount.textContent, "5");
+});
+
+test("failed count read disables shared likes and exposes retry", async () => {
+  const b = boot({ config: SUPABASE_CONFIG, readOk: false });
+  await flush();
+  assert.equal(b.likeButton.disabled, true);
+  assert.equal(b.likeRetry.hidden, false);
+  assert.match(b.likeStatus.textContent, /unavailable/);
+  await b.likeButton.dispatch("click");
+  assert.equal(b.fetchCalls.length, 1);
+});
+
+test("retry recovers after a failed count read", async () => {
+  let attempts = 0;
+  const b = boot({
+    config: SUPABASE_CONFIG,
+    fetchOverride: async () => {
+      if (++attempts === 1) throw new Error("Network unavailable");
+      return { ok: true, json: async () => [{ count: 8 }] };
+    },
+  });
+  await flush();
+  assert.equal(b.likeButton.disabled, true);
+  await b.likeRetry.dispatch("click");
+  assert.equal(b.likeButton.disabled, false);
+  assert.equal(b.likeCount.textContent, "8");
+  assert.equal(b.likeStatus.hidden, true);
+});
+
 test("without config the button uses the local count and makes no requests", async () => {
   const b = boot({ config: {}, storedLike: JSON.stringify({ liked: false, count: 3 }) });
   await flush();
   await b.likeButton.dispatch("click");
 
   assert.equal(b.likeCount.textContent, "4");
+  assert.equal(b.fetchCalls.length, 0);
+});
+
+test("missing shared configuration does not overwrite an unresolved operation", async () => {
+  const pending = { id: "b7ffea48-0752-4c36-aad0-15a130e38712", delta: 1 };
+  const storedLike = JSON.stringify({ liked: false, count: 5, pending });
+  const b = boot({ storedLike });
+  assert.equal(b.likeButton.disabled, true);
+  assert.match(b.likeStatus.textContent, /Restore the shared configuration/);
+  await b.likeButton.dispatch("click");
+  assert.equal(b.store.get("azhar-site-like"), storedLike);
   assert.equal(b.fetchCalls.length, 0);
 });
 

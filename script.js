@@ -287,8 +287,7 @@
      With Supabase config the count is shared by every visitor: it is read
      on load and changed through a small RPC. localStorage still remembers
      whether THIS browser has liked, so a refresh cannot like twice.
-     Without config (or if the request fails) the old per-browser count is
-     used. Storage errors (private mode) are ignored.
+     Without config the old per-browser count is used.
      ------------------------------------------------------------------ */
   const LIKE_KEY = "azhar-site-like";
   const likeButton = document.querySelector(".like-button");
@@ -301,7 +300,11 @@
 
   if (likeButton) {
     const countElement = likeButton.querySelector(".like-count");
+    const statusElement = document.querySelector(".like-status");
+    const retryButton = document.querySelector(".like-retry");
     let state = { liked: false, count: 0 };
+    let pending = null;
+    let storageAvailable = true;
 
     try {
       const stored = JSON.parse(localStorage.getItem(LIKE_KEY) || "{}") || {};
@@ -310,27 +313,50 @@
         liked: stored.liked === true,
         count: Number.isFinite(storedCount) ? Math.max(0, storedCount) : 0,
       };
+      if (stored.pending) {
+        if (
+          typeof stored.pending.id !== "string" ||
+          ![-1, 1].includes(stored.pending.delta) ||
+          stored.pending.delta !== (state.liked ? -1 : 1)
+        ) {
+          throw new Error("Invalid pending like operation");
+        }
+        pending = stored.pending;
+      }
     } catch {
-      /* Corrupt or unavailable storage - keep the defaults. */
+      storageAvailable = false;
     }
 
-    let online = hasConfig;
     let busy = false;
+    let ready = !hasConfig && !pending;
+    let message =
+      !hasConfig && pending
+        ? "Your like may have been saved. Restore the shared configuration to check it."
+        : "";
+    let retry = false;
 
-    /** Reflects `state` in the button (class, aria attributes, number). */
     const render = () => {
       likeButton.classList.toggle("is-liked", state.liked);
       likeButton.setAttribute("aria-pressed", String(state.liked));
       likeButton.setAttribute("aria-label", state.liked ? "Unlike this site" : "Like this site");
+      likeButton.disabled = busy || !ready;
       if (countElement) countElement.textContent = String(state.count);
+      if (statusElement) {
+        statusElement.textContent = message;
+        statusElement.hidden = !message;
+      }
+      if (retryButton) {
+        retryButton.hidden = !retry;
+        retryButton.disabled = busy;
+      }
     };
 
-    /** Remembers only this browser's liked flag (plus a local fallback count). */
     const persist = () => {
       try {
-        localStorage.setItem(LIKE_KEY, JSON.stringify(state));
+        localStorage.setItem(LIKE_KEY, JSON.stringify({ ...state, pending }));
+        return true;
       } catch {
-        /* Storage unavailable - the state still updates on screen. */
+        return false;
       }
     };
 
@@ -340,75 +366,130 @@
       "Content-Type": "application/json",
     });
 
-    /** Reads the single shared counter row. */
-    const readCount = async () => {
-      const response = await fetch(`${endpoint}/rest/v1/site_likes?id=eq.1&select=count`, {
-        headers: headers(),
-      });
-      if (!response.ok) throw new Error(`Could not read likes (${response.status})`);
-      const rows = await response.json();
-      if (!Array.isArray(rows) || !rows.length) throw new Error("No counter row");
-      return Number(rows[0].count) || 0;
-    };
-
-    /** Adds delta (+1 / -1) via the security-definer RPC and returns the new count. */
-    const adjustCount = async (delta) => {
-      const response = await fetch(`${endpoint}/rest/v1/rpc/adjust_site_likes`, {
-        method: "POST",
-        headers: headers(),
-        body: JSON.stringify({ delta }),
-      });
-      if (!response.ok) throw new Error(`Could not save like (${response.status})`);
-      return Number(await response.json()) || 0;
-    };
-
-    if (online) {
-      readCount()
-        .then((count) => {
-          state.count = count;
-          render();
-        })
-        .catch(() => {
-          online = false; // Fall back to the local count for this session.
-          render();
-        });
-    }
-
-    render();
-
-    const onLike = async () => {
-      if (busy) return;
-      busy = true;
-
+    const request = async (url, options) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
       try {
-        const delta = state.liked ? -1 : 1;
-        const previousCount = state.count;
-        state.liked = !state.liked;
-        state.count = Math.max(0, state.count + delta);
-        persist();
-        render();
-
-        if (online) {
-          try {
-            state.count = await adjustCount(delta); // Server count is authoritative.
-          } catch {
-            online = false;
-            // Restore the exact pre-click value. An arithmetic undo
-            // (`state.count - delta`) is wrong when the optimistic increment
-            // was clamped at zero.
-            state.count = previousCount;
-          }
-          persist();
-          render();
-        }
+        const response = await fetch(url, { ...options, signal: controller.signal });
+        if (!response.ok) throw new Error(`Likes request failed (${response.status})`);
+        return await response.json();
       } finally {
-        busy = false;
+        clearTimeout(timer);
       }
     };
 
+    const readCount = async () => {
+      const rows = await request(`${endpoint}/rest/v1/site_likes?id=eq.1&select=count`, {
+        headers: headers(),
+      });
+      if (!Array.isArray(rows) || !Number.isInteger(rows[0]?.count) || rows[0].count < 0) {
+        throw new Error("Invalid counter row");
+      }
+      return rows[0].count;
+    };
+
+    const adjustCount = async (operation) => {
+      const result = await request(`${endpoint}/rest/v1/rpc/adjust_site_likes_once`, {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({ p_operation_id: operation.id, p_delta: operation.delta }),
+      });
+      if (
+        !["applied", "rejected"].includes(result?.status) ||
+        !Number.isInteger(result.count) ||
+        result.count < 0
+      ) {
+        throw new Error("Invalid like result");
+      }
+      return result;
+    };
+
+    const synchronize = async () => {
+      if (busy) return;
+      busy = true;
+      ready = false;
+      retry = false;
+      message = pending ? "Checking whether your like was saved…" : "Loading likes…";
+      render();
+      try {
+        if (!storageAvailable) throw new Error("Storage unavailable");
+        if (pending) {
+          const result = await adjustCount(pending);
+          const previousState = state;
+          if (result.status === "applied") {
+            state = { liked: !state.liked, count: result.count };
+          }
+          const operation = pending;
+          pending = null;
+          if (!persist()) {
+            state = previousState;
+            pending = operation;
+            throw new Error("Storage unavailable");
+          }
+          message = result.status === "rejected" ? "Like not saved. Please try again later." : "";
+          if (result.status === "rejected") {
+            ready = true;
+            return;
+          }
+        }
+        state.count = await readCount();
+        if (!persist()) throw new Error("Storage unavailable");
+        message = "";
+        ready = true;
+      } catch {
+        if (!storageAvailable) {
+          message = "Likes require valid browser storage. Restore it and reload.";
+        } else {
+          message = pending
+            ? "Your like may have been saved. Retry to check before changing it."
+            : "Likes are unavailable. Retry to reconnect.";
+          retry = true;
+        }
+      } finally {
+        busy = false;
+        render();
+      }
+    };
+
+    const onLike = async () => {
+      if (busy || !ready) return;
+      const delta = state.liked ? -1 : 1;
+      if (!hasConfig) {
+        state = { liked: !state.liked, count: Math.max(0, state.count + delta) };
+        persist();
+        render();
+        return;
+      }
+      if (!globalThis.crypto?.randomUUID) {
+        ready = false;
+        message = "Likes require a secure browser connection.";
+        render();
+        return;
+      }
+      pending = { id: globalThis.crypto.randomUUID(), delta };
+      if (!persist()) {
+        pending = null;
+        ready = false;
+        message = "Likes require browser storage. Retry after enabling it.";
+        retry = true;
+        render();
+        return;
+      }
+      await synchronize();
+    };
+
+    render();
+    if (hasConfig) synchronize();
+
     register(
-      () => likeButton.addEventListener("click", onLike),
-      () => likeButton.removeEventListener("click", onLike),
+      () => {
+        likeButton.addEventListener("click", onLike);
+        retryButton?.addEventListener("click", synchronize);
+      },
+      () => {
+        likeButton.removeEventListener("click", onLike);
+        retryButton?.removeEventListener("click", synchronize);
+      },
     );
   }
 

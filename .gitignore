@@ -10,8 +10,9 @@ npm-debug.log*
 .vscode/
 .idea/
 node_modules/
+test-results/
 
-# Supabase credentials are injected at deploy time, never committed.
+# Local environment overrides may contain sensitive values.
 .env
 .env.*
 !.env.example

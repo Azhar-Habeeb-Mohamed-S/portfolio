@@ -107,7 +107,12 @@ async function checkBehaviour(source, config) {
   const fetchStub = async (url, init = {}) => {
     calls.push({ url: String(url), init });
     const isLike = String(url).includes("/rpc/adjust_site_likes");
-    return { ok: true, status: 200, json: async () => (isLike ? 42 : [{ count: 41 }]) };
+    const count = calls.some((call) => call.url.includes("/rpc/adjust_site_likes")) ? 42 : 41;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => (isLike ? { status: "applied", count } : [{ count }]),
+    };
   };
   const localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
   const document = withFallback({ querySelector: find, addEventListener: onReady });
@@ -115,6 +120,7 @@ async function checkBehaviour(source, config) {
     document,
     localStorage,
     fetch: fetchStub,
+    crypto: { randomUUID: () => "b7ffea48-0752-4c36-aad0-15a130e38712" },
     window: withFallback({
       AZHAR_SUPABASE: config,
       document,
@@ -142,10 +148,14 @@ async function checkBehaviour(source, config) {
   ensure(clicks.length > 0, "script.js does not react to clicks on the like button");
   for (const listener of clicks) await listener(anything);
   await settle();
-  const like = calls.find((call) => call.url === `${SUPABASE_URL}/rest/v1/rpc/adjust_site_likes`);
+  const like = calls.find(
+    (call) => call.url === `${SUPABASE_URL}/rest/v1/rpc/adjust_site_likes_once`,
+  );
   ensure(like, "clicking the like button does not save to Supabase");
   ensure(
-    like.init.method === "POST" && JSON.parse(like.init.body).delta === 1,
+    like.init.method === "POST" &&
+      JSON.parse(like.init.body).p_delta === 1 &&
+      JSON.parse(like.init.body).p_operation_id === "b7ffea48-0752-4c36-aad0-15a130e38712",
     "clicking the like button sends the wrong request",
   );
   ensure(like.init.headers?.apikey === config.anonKey, "the like request is missing the key");
@@ -160,12 +170,16 @@ async function checkSupabase(config) {
   const rows = await read.json();
   ensure(Number.isInteger(rows[0]?.count), "Supabase has no like counter row");
   // A delta of 0 makes the function return the count without changing it.
-  const call = await request(`${SUPABASE_URL}/rest/v1/rpc/adjust_site_likes`, {
+  const call = await request(`${SUPABASE_URL}/rest/v1/rpc/adjust_site_likes_once`, {
     method: "POST",
     headers,
-    body: JSON.stringify({ delta: 0 }),
+    body: JSON.stringify({ p_operation_id: null, p_delta: 0 }),
   });
-  ensure(Number.isInteger(await call.json()), "the Supabase like function is broken");
+  const result = await call.json();
+  ensure(
+    result?.status === "read" && Number.isInteger(result.count),
+    "the Supabase like function is broken",
+  );
 }
 
 async function main() {

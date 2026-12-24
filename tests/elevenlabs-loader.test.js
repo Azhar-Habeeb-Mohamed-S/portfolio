@@ -10,10 +10,11 @@ const LOADER = fs.readFileSync(path.join(__dirname, "..", "elevenlabs-loader.js"
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
-function boot({ width, eligible = false }) {
+function boot({ width, eligible = false, origin = "https://portfolio.example" }) {
   const footerLink = { hidden: true };
   const scripts = [];
   const widgets = [];
+  const requests = [];
   let onBreakpointChange;
 
   const media = {
@@ -57,16 +58,37 @@ function boot({ width, eligible = false }) {
   };
 
   vm.runInNewContext(LOADER, {
-    window: { matchMedia: () => media },
+    window: { matchMedia: () => media, location: { origin } },
     document,
-    fetch: async () => ({
-      ok: true,
-      json: async () => ({ eligible }),
-    }),
+    fetch: async (url) => {
+      requests.push(url);
+      return { ok: true, json: async () => ({ eligible }) };
+    },
   });
 
-  return { footerLink, media, scripts, widgets, changeBreakpoint: () => onBreakpointChange() };
+  return {
+    footerLink,
+    media,
+    scripts,
+    widgets,
+    requests,
+    changeBreakpoint: () => onBreakpointChange(),
+  };
 }
+
+test("Pages uses the Vercel eligibility endpoint", async () => {
+  const pages = boot({
+    width: 1440,
+    eligible: true,
+    origin: "https://azhar-habeeb-mohamed-s.github.io",
+  });
+  const primary = boot({ width: 1440, eligible: true });
+  await flush();
+  assert.deepEqual(pages.requests, [
+    "https://portfolio-mu-five-g7pjgnktnh.vercel.app/api/elevenlabs-eligibility",
+  ]);
+  assert.deepEqual(primary.requests, ["/api/elevenlabs-eligibility"]);
+});
 
 test("shows the footer link and widget on eligible desktop visitors", async () => {
   const desktop = boot({ width: 1200, eligible: true });
