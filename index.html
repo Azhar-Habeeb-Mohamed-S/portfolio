@@ -346,6 +346,8 @@
           </section>
         </main>
 
+        <!-- Explicit list roles preserve list semantics in Safari without markers. -->
+        <!-- html-validate-disable no-redundant-role -->
         <section class="info">
           <div class="info__rule">
             <div class="rule"><div class="rule__line"></div></div>
@@ -379,7 +381,7 @@
                     </p>
                     <section class="info__group">
                       <h2 class="label">Socials</h2>
-                      <ul class="info__list copy">
+                      <ul class="info__list copy" role="list">
                         <li>
                           <a
                             class="link"
@@ -442,7 +444,7 @@
                 <div class="rt rt--lists">
                   <section class="info__group">
                     <h2 class="label">Experiences</h2>
-                    <ul class="info__list info__experiences copy">
+                    <ul class="info__list info__experiences copy" role="list">
                       <li><span class="info__date">2023-Now</span> Futur Labs</li>
                       <li>
                         <span class="info__date">2021-2023</span>
@@ -475,7 +477,7 @@
                   </section>
                   <section class="info__group">
                     <h2 class="label">Recognitions</h2>
-                    <ul class="info__list copy">
+                    <ul class="info__list copy" role="list">
                       <li>
                         <a
                           class="link"
@@ -490,7 +492,7 @@
                   </section>
                   <section class="info__group">
                     <h2 class="label">Credentials</h2>
-                    <ul class="info__list copy">
+                    <ul class="info__list copy" role="list">
                       <li>
                         <a
                           class="link"
@@ -558,7 +560,7 @@
                   </section>
                   <section class="info__group">
                     <h2 class="label">Skills</h2>
-                    <ul class="info__list copy">
+                    <ul class="info__list copy" role="list">
                       <li>Product discovery</li>
                       <li>Data analytics</li>
                       <li>Design systems</li>
@@ -570,14 +572,14 @@
                   </section>
                   <section class="info__group">
                     <h2 class="label">Explorations</h2>
-                    <ul class="info__list copy">
+                    <ul class="info__list copy" role="list">
                       <li>Accessibility</li>
                       <li>Growth design</li>
                     </ul>
                   </section>
                   <section class="info__group">
                     <h2 class="label">Communities</h2>
-                    <ul class="info__list copy">
+                    <ul class="info__list copy" role="list">
                       <li>
                         <a
                           class="link"
@@ -609,7 +611,7 @@
                   </section>
                   <section class="info__group">
                     <h2 class="label">Podcasts</h2>
-                    <ul class="info__list copy">
+                    <ul class="info__list copy" role="list">
                       <li>
                         <a
                           class="link"
@@ -645,6 +647,7 @@
           </div>
         </section>
 
+        <!-- html-validate-enable no-redundant-role -->
         <section class="testimonials">
           <div class="testimonials__label">
             <div class="rt rt--fill"><p class="label">Testimonials</p></div>

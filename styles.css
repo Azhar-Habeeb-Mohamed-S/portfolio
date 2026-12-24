@@ -877,11 +877,7 @@ a.link:hover {
 .info__list {
   margin: var(--space-24) 0 0;
   padding: 0;
-  list-style: disc;
-}
-
-.info__list > li::marker {
-  content: "";
+  list-style: none;
 }
 
 .info__experiences > li + li {

@@ -16,13 +16,14 @@ class InfoGroups(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "section" and "info__group" in attrs.get("class", "").split():
-            self.group = {"heading": None, "lists": 0, "items": []}
+            self.group = {"heading": None, "lists": 0, "list_roles": [], "items": []}
             self.groups.append(self.group)
         elif self.group is not None:
             if tag == "h2":
                 self.heading = []
             elif tag == "ul":
                 self.group["lists"] += 1
+                self.group["list_roles"].append(attrs.get("role"))
             elif tag == "li":
                 self.item = []
 
@@ -77,6 +78,11 @@ class InfoListTests(unittest.TestCase):
         ):
             self.assertTrue(item.startswith(date), item)
             self.assertTrue(item.endswith(organization), item)
+
+    def test_markerless_lists_keep_explicit_safari_list_roles(self):
+        for group in self.parser.groups:
+            with self.subTest(group=group["heading"]):
+                self.assertEqual(group["list_roles"], ["list"])
 
 
 if __name__ == "__main__":
