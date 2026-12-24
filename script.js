@@ -404,12 +404,12 @@
       return result;
     };
 
-    const synchronize = async () => {
+    const synchronize = async (refreshAfterWrite = true) => {
       if (busy) return;
       busy = true;
       ready = false;
       retry = false;
-      message = pending ? "Checking whether your like was saved…" : "Loading likes…";
+      message = "";
       render();
       try {
         if (!storageAvailable) throw new Error("Storage unavailable");
@@ -428,6 +428,10 @@
           }
           message = result.status === "rejected" ? "Like not saved. Please try again later." : "";
           if (result.status === "rejected") {
+            ready = true;
+            return;
+          }
+          if (!refreshAfterWrite) {
             ready = true;
             return;
           }
@@ -475,20 +479,21 @@
         render();
         return;
       }
-      await synchronize();
+      await synchronize(false);
     };
 
+    const retrySynchronization = () => synchronize();
     render();
     if (hasConfig) synchronize();
 
     register(
       () => {
         likeButton.addEventListener("click", onLike);
-        retryButton?.addEventListener("click", synchronize);
+        retryButton?.addEventListener("click", retrySynchronization);
       },
       () => {
         likeButton.removeEventListener("click", onLike);
-        retryButton?.removeEventListener("click", synchronize);
+        retryButton?.removeEventListener("click", retrySynchronization);
       },
     );
   }

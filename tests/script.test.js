@@ -396,7 +396,7 @@ test("like uses the server value as authoritative on success", async () => {
   assert.equal(b.likeButton.attrs["aria-pressed"], "true");
   assert.equal(b.likeButton.attrs["aria-label"], "Unlike this site");
   assert.equal(JSON.parse(b.store.get("azhar-site-like")).count, 7);
-  assert.equal(b.fetchCalls.length, 3);
+  assert.equal(b.fetchCalls.length, 2);
 });
 
 test("unlike decrements and restores the label", async () => {
@@ -498,12 +498,55 @@ test("initial read prevents clicks until it completes", async () => {
       }),
   });
   assert.equal(b.likeButton.disabled, true);
+  assert.equal(b.likeStatus.hidden, true);
   await b.likeButton.dispatch("click");
   assert.equal(b.fetchCalls.length, 1);
   resolveRead({ ok: true, json: async () => [{ count: 5 }] });
   await flush();
   assert.equal(b.likeButton.disabled, false);
   assert.equal(b.likeCount.textContent, "5");
+});
+
+test("a new like saves without a progress message or a second count read", async () => {
+  let resolveWrite;
+  const b = boot({
+    config: SUPABASE_CONFIG,
+    fetchOverride: (url) => {
+      if (!url.includes("/rpc/")) {
+        return Promise.resolve({ ok: true, json: async () => [{ count: 5 }] });
+      }
+      return new Promise((resolve) => {
+        resolveWrite = resolve;
+      });
+    },
+  });
+  await flush();
+  const click = b.likeButton.dispatch("click");
+  assert.equal(b.likeStatus.hidden, true);
+  assert.equal(b.likeButton.disabled, true);
+  resolveWrite({ ok: true, json: async () => ({ status: "applied", count: 6 }) });
+  await click;
+  assert.equal(b.fetchCalls.length, 2);
+  assert.equal(b.likeCount.textContent, "6");
+  assert.equal(b.likeButton.attrs["aria-pressed"], "true");
+  assert.equal(b.likeButton.disabled, false);
+  assert.equal(JSON.parse(b.store.get("azhar-site-like")).pending, null);
+});
+
+test("recovered operations refresh a potentially stale recorded count", async () => {
+  const pending = { id: "b7ffea48-0752-4c36-aad0-15a130e38712", delta: 1 };
+  const b = boot({
+    config: SUPABASE_CONFIG,
+    storedLike: JSON.stringify({ liked: false, count: 5, pending }),
+    fetchOverride: async (url) =>
+      url.includes("/rpc/")
+        ? { ok: true, json: async () => ({ status: "applied", count: 6 }) }
+        : { ok: true, json: async () => [{ count: 9 }] },
+  });
+  await flush();
+  assert.equal(b.fetchCalls.length, 2);
+  assert.equal(b.likeCount.textContent, "9");
+  assert.equal(b.likeButton.attrs["aria-pressed"], "true");
 });
 
 test("failed count read disables shared likes and exposes retry", async () => {
