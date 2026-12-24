@@ -226,11 +226,12 @@ aspect-ratio: 1 / 1`) on very narrow phones.
    `Fion Leung / Time Auction` above the rule. On mobile it stacks at the left
    edge.
 
-Stack spacing comes from the `.timezone__inner` gap: **24 px** desktop /
-**20 px** tablet / **16 px** mobile. On mobile `.timezone__right` becomes a
-column again with an **8 px** gap, so the note follows the time/date closely.
-The note's markup has no stray indentation text nodes (the container uses
-`white-space: pre`).
+Layout gaps, margins and padding use a **4 px spacing scale**; the 15 px base
+font and its 22.5 px line height remain independent. The digital time/date
+spacing comes from `.timezone__datetime`: **24 px** desktop / **20 px** tablet /
+**16 px** mobile. The note and like-button stack uses a **24 px** desktop /
+**20 px** tablet / **24 px** mobile gap. The note's markup has no stray
+indentation text nodes (the container uses `white-space: pre`).
 
 ### 4.8 Like button — `.like-button`
 

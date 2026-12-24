@@ -27,6 +27,24 @@
   --rule: #d1d1d1; /* hairline rules */
   --font: "Inter", "Inter Placeholder", sans-serif;
 
+  /* Layout spacing follows a 4px scale; typography keeps its own rhythm. */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-64: 64px;
+  --space-80: 80px;
+  --space-96: 96px;
+  --space-128: 128px;
+  --space-160: 160px;
+  --space-192: 192px;
+
   /* Framer renders 1rem as 15px on this project */
   font-size: 93.75%;
 }
@@ -138,7 +156,7 @@ a {
     "cv04" on,
     "cv11" on;
 
-  --paragraph-spacing: 20px;
+  --paragraph-spacing: var(--space-20);
 }
 
 /* Body copy colour */
@@ -288,7 +306,7 @@ a.link:hover {
   flex: none;
   width: 100%;
   height: min-content;
-  padding: 0 24px 96px;
+  padding: 0 var(--space-24) var(--space-96);
   position: relative;
   overflow: visible;
   z-index: 1;
@@ -356,7 +374,7 @@ a.link:hover {
   flex-flow: column;
   place-content: center flex-start;
   align-items: center;
-  gap: 96px;
+  gap: var(--space-96);
   flex: none;
   width: 100%;
   height: min-content;
@@ -374,7 +392,7 @@ a.link:hover {
   flex-flow: column;
   place-content: center flex-start;
   align-items: center;
-  gap: 48px;
+  gap: var(--space-48);
   flex: none;
   width: 100%;
   height: min-content;
@@ -389,7 +407,7 @@ a.link:hover {
   flex-flow: row;
   place-content: center flex-start;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-12);
   flex: none;
   width: 100%;
   height: min-content;
@@ -414,7 +432,7 @@ a.link:hover {
   gap: 0;
   width: 100%;
   height: min-content;
-  padding: 0 24px;
+  padding: 0 var(--space-24);
   position: relative;
 }
 
@@ -424,7 +442,7 @@ a.link:hover {
   flex-flow: column;
   place-content: center;
   align-items: center;
-  gap: 24px;
+  gap: var(--space-24);
   flex: none;
   width: 100%;
   height: min-content;
@@ -495,7 +513,7 @@ a.link:hover {
   flex-flow: row;
   place-content: flex-start;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--space-12);
   flex: 0.6 0 0;
   width: 1px;
   height: min-content;
@@ -560,11 +578,11 @@ a.link:hover {
   flex-flow: column;
   place-content: flex-start;
   align-items: flex-start;
-  gap: 16px;
+  gap: var(--space-16);
   flex: none;
   width: 100%;
   height: min-content;
-  padding: 0 8px;
+  padding: 0 var(--space-8);
   position: relative;
   overflow: visible;
   background: var(--bg);
@@ -579,11 +597,11 @@ a.link:hover {
   flex-flow: column;
   place-content: center flex-start;
   align-items: center;
-  gap: 48px;
+  gap: var(--space-48);
   flex: none;
   width: 100%;
   height: min-content;
-  padding: 0 0 96px;
+  padding: 0 0 var(--space-96);
   position: relative;
   overflow: visible;
 }
@@ -604,7 +622,7 @@ a.link:hover {
   align-items: flex-start;
   width: 100%;
   height: min-content;
-  padding: 0 24px;
+  padding: 0 var(--space-24);
   position: relative;
 }
 
@@ -614,7 +632,7 @@ a.link:hover {
   flex-flow: column;
   place-content: center flex-start;
   align-items: center;
-  gap: 24px;
+  gap: var(--space-24);
   flex: 1 0 0;
   width: 1px;
   height: min-content;
@@ -629,7 +647,7 @@ a.link:hover {
   flex-flow: row;
   place-content: flex-start;
   align-items: flex-start;
-  gap: 4px;
+  gap: var(--space-4);
   flex: none;
   width: 100%;
   height: min-content;
@@ -658,7 +676,7 @@ a.link:hover {
   flex-flow: column;
   place-content: flex-start;
   align-items: flex-start;
-  gap: 24px;
+  gap: var(--space-24);
   flex: 0.35 0 0;
   width: 1px;
   height: min-content;
@@ -674,7 +692,7 @@ a.link:hover {
   flex-flow: row;
   place-content: flex-start;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--space-12);
   flex: none;
   width: 100%;
   height: auto;
@@ -739,7 +757,7 @@ a.link:hover {
   flex-flow: row;
   place-content: center flex-start;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-12);
   width: 100%;
   height: 1px;
   padding: 0;
@@ -784,7 +802,7 @@ a.link:hover {
   padding: 0;
   position: relative;
   overflow: clip;
-  scroll-margin-top: 56px;
+  scroll-margin-top: var(--space-56);
   z-index: 1;
   background: var(--bg);
 }
@@ -798,7 +816,7 @@ a.link:hover {
   flex: none;
   width: 100%;
   height: min-content;
-  padding: 48px 24px 48px;
+  padding: var(--space-48) var(--space-24) var(--space-48);
   position: relative;
   overflow: visible;
   background: var(--bg);
@@ -839,7 +857,7 @@ a.link:hover {
   flex-flow: column;
   place-content: flex-start;
   align-items: flex-start;
-  gap: 24px;
+  gap: var(--space-24);
   flex: 0.35 0 0;
   width: 1px;
   height: min-content;
@@ -876,7 +894,7 @@ a.link:hover {
   flex: none;
   width: 100%;
   height: min-content;
-  padding: 0 24px 96px;
+  padding: 0 var(--space-24) var(--space-96);
   position: relative;
   overflow: visible;
   background: var(--bg);
@@ -903,7 +921,7 @@ a.link:hover {
   flex-flow: column;
   place-content: flex-start;
   align-items: flex-start;
-  gap: 48px;
+  gap: var(--space-48);
   flex: none;
   width: 100%;
   height: min-content;
@@ -938,7 +956,7 @@ a.link:hover {
   flex: none;
   width: 100%;
   height: min-content;
-  padding: 48px 24px 192px;
+  padding: var(--space-48) var(--space-24) var(--space-192);
   position: relative;
   overflow: visible;
   background: var(--bg);
@@ -966,7 +984,7 @@ a.link:hover {
   flex-flow: column;
   place-content: flex-start;
   align-items: flex-start;
-  gap: 24px;
+  gap: var(--space-24);
   flex: 0.75 0 0;
   width: 1px;
   height: min-content;
@@ -1000,7 +1018,7 @@ a.link:hover {
   flex-flow: column;
   place-content: flex-start;
   align-items: flex-start;
-  gap: 24px;
+  gap: var(--space-24);
   flex: none;
   width: 100%;
   height: min-content;
@@ -1045,7 +1063,7 @@ a.link:hover {
   flex-flow: column;
   place-content: flex-start;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--space-12);
   flex: none;
   width: 100%;
   height: min-content;
@@ -1061,7 +1079,7 @@ a.link:hover {
   flex-flow: column;
   place-content: flex-start;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--space-12);
   flex: none;
   width: 100%;
   height: min-content;
@@ -1169,7 +1187,7 @@ a.link:hover {
   display: inline-flex;
   width: max-content;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-4);
   color: var(--copy);
   line-height: 1.5em;
 }
@@ -1231,7 +1249,7 @@ a.link:hover {
   /* Tighter page padding */
   .intro,
   .testimonials {
-    padding: 0 16px 80px;
+    padding: 0 var(--space-16) var(--space-80);
   }
 
   /* Wider body columns */
@@ -1251,51 +1269,51 @@ a.link:hover {
 
   /* Smaller gap between work groups */
   .works {
-    gap: 80px;
+    gap: var(--space-80);
   }
 
   /* Tighter project list rhythm */
   .projects,
   .side-projects,
   .testimonials__list {
-    gap: 40px;
+    gap: var(--space-40);
   }
 
   /* Tighter misc bottom padding */
   .miscs {
-    gap: 40px;
-    padding: 0 0 80px;
+    gap: var(--space-40);
+    padding: 0 0 var(--space-80);
   }
 
   /* Misc entries use the same tablet page gutter as projects */
   .misc__inner {
-    padding: 0 16px;
+    padding: 0 var(--space-16);
   }
 
   /* Anchor offset for the info section */
   .info {
-    scroll-margin-top: 48px;
+    scroll-margin-top: var(--space-48);
   }
 
   /* Info row padding */
   .info__row {
-    padding: 40px 16px 40px;
+    padding: var(--space-40) var(--space-16) var(--space-40);
   }
 
   /* Wider bio column */
   .info__main {
     flex: 0.45 0 0;
-    gap: 20px;
+    gap: var(--space-20);
   }
 
   /* Timezone padding */
   .timezone {
-    padding: 40px 16px 160px;
+    padding: var(--space-40) var(--space-16) var(--space-160);
   }
 
   /* Digital time/date sits directly under the analogue clock */
   .timezone__datetime {
-    gap: 20px;
+    gap: var(--space-20);
   }
 
   /* The note may wrap on tablet */
@@ -1323,12 +1341,12 @@ a.link:hover {
 
   /* Selected project */
   .project__inner {
-    padding: 0 16px;
+    padding: 0 var(--space-16);
   }
 
   /* Tighter media/meta gap */
   .project__content {
-    gap: 20px;
+    gap: var(--space-20);
   }
 
   /* Shorter media frame */
@@ -1353,12 +1371,12 @@ a.link:hover {
 
   /* Side project */
   .project--side .project__inner {
-    padding: 0 16px;
+    padding: 0 var(--space-16);
   }
 
   /* Side-project gap */
   .project--side .project__content {
-    gap: 20px;
+    gap: var(--space-20);
   }
 
   /* Side-project media ratio */
@@ -1369,7 +1387,7 @@ a.link:hover {
   /* Misc */
   .misc__cover-col {
     flex: 0.45 0 0;
-    gap: 20px;
+    gap: var(--space-20);
   }
 
   /* Cover aspect ratio */
@@ -1397,8 +1415,8 @@ a.link:hover {
   .intro {
     flex-direction: column;
     justify-content: flex-start;
-    gap: 16px;
-    padding: 0 8px 64px;
+    gap: var(--space-16);
+    padding: 0 var(--space-8) var(--space-64);
   }
 
   /* Every label / right column becomes full width */
@@ -1420,7 +1438,7 @@ a.link:hover {
   /* Intro right column stacks */
   .intro__right {
     flex: none;
-    gap: 10px;
+    gap: var(--space-12);
     width: 100%;
   }
 
@@ -1429,7 +1447,7 @@ a.link:hover {
   .testimonial {
     flex-direction: column;
     justify-content: flex-start;
-    gap: 16px;
+    gap: var(--space-16);
   }
 
   /* Only the grey year is shown on mobile */
@@ -1446,30 +1464,30 @@ a.link:hover {
 
   /* Gap between work groups */
   .works {
-    gap: 64px;
+    gap: var(--space-64);
   }
 
   /* Selected projects first */
   .projects {
     order: 0;
-    gap: 32px;
+    gap: var(--space-32);
   }
 
   /* Side projects second */
   .side-projects {
     order: 1;
-    gap: 16px;
+    gap: var(--space-16);
   }
 
   .side-projects > .project-row + .project-row {
-    margin-top: 16px;
+    margin-top: var(--space-16);
   }
 
   /* Misc last */
   .miscs {
     order: 2;
-    gap: 16px;
-    padding: 0 0 48px;
+    gap: var(--space-16);
+    padding: 0 0 var(--space-48);
   }
 
   /* Misc entries stack after the heading */
@@ -1484,29 +1502,29 @@ a.link:hover {
 
   /* Anchor offset for the info section */
   .info {
-    scroll-margin-top: 40px;
+    scroll-margin-top: var(--space-40);
   }
 
   /* Info row stacks */
   .info__row {
     flex-direction: column;
     justify-content: flex-start;
-    gap: 16px;
-    padding: 32px 8px 24px;
+    gap: var(--space-16);
+    padding: var(--space-32) var(--space-8) var(--space-24);
   }
 
   /* Bio and lists stack */
   .info__inner {
     flex-direction: column;
     justify-content: flex-start;
-    gap: 24px;
+    gap: var(--space-24);
   }
 
   /* Full-width bio and time/date */
   .info__main,
   .timezone__datetime {
     flex: none;
-    gap: 16px;
+    gap: var(--space-16);
     width: 100%;
   }
 
@@ -1514,28 +1532,28 @@ a.link:hover {
   .testimonials {
     flex-direction: column;
     justify-content: flex-start;
-    gap: 24px;
-    padding: 0 8px 64px;
+    gap: var(--space-24);
+    padding: 0 var(--space-8) var(--space-64);
   }
 
   /* List gaps */
   .testimonials__list,
   .timezone__inner {
-    gap: 24px;
+    gap: var(--space-24);
   }
 
   /* Timezone stacks */
   .timezone {
     flex-direction: column;
     justify-content: flex-start;
-    gap: 16px;
-    padding: 32px 8px 128px;
+    gap: var(--space-16);
+    padding: var(--space-32) var(--space-8) var(--space-128);
   }
 
   /* The clock stack and the note stack vertically on mobile. */
   .timezone__right {
     flex-direction: column;
-    gap: 24px;
+    gap: var(--space-24);
   }
 
   .timezone__inner,
@@ -1550,7 +1568,7 @@ a.link:hover {
 
   /* Clock to digital time on narrow screens */
   .timezone__inner {
-    gap: 16px;
+    gap: var(--space-16);
   }
 
   /* Clock takes 35% of the stacked column */
@@ -1591,13 +1609,13 @@ a.link:hover {
 
   /* Selected project */
   .project__inner {
-    padding: 0 8px;
+    padding: 0 var(--space-8);
   }
 
   /* Tighter gap */
   .project__content {
     justify-content: flex-start;
-    gap: 16px;
+    gap: var(--space-16);
   }
 
   /* Taller mobile media frame */
@@ -1610,7 +1628,7 @@ a.link:hover {
   .project__info-row {
     flex-direction: column;
     justify-content: flex-start;
-    gap: 16px;
+    gap: var(--space-16);
   }
 
   /* Full-width year / body / meta */
@@ -1633,19 +1651,19 @@ a.link:hover {
   .project--side .project__inner {
     justify-content: flex-start;
     gap: 0;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
   }
 
   /* Side-project gap */
   .project--side .project__content {
-    gap: 16px;
+    gap: var(--space-16);
   }
 
   /* Title above media */
   .project__top {
     flex-direction: column;
     justify-content: flex-start;
-    gap: 32px;
+    gap: var(--space-32);
   }
 
   /* Side-project media ratio */
@@ -1663,12 +1681,12 @@ a.link:hover {
 
   /* Gap between description and credits */
   .project--side .project__info {
-    gap: 32px;
+    gap: var(--space-32);
   }
 
   /* Credits stack */
   .project--side .project__info-row {
-    gap: 16px;
+    gap: var(--space-16);
   }
 
   /* Full-width body / meta */
@@ -1680,13 +1698,13 @@ a.link:hover {
 
   /* Misc */
   .misc__inner {
-    padding: 0 8px;
+    padding: 0 var(--space-8);
   }
 
   /* Misc title above the cover */
   .misc__top {
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-16);
   }
 
   /* Cover + credits stack */
@@ -1694,14 +1712,14 @@ a.link:hover {
     flex-direction: column;
     flex: none;
     justify-content: flex-start;
-    gap: 16px;
+    gap: var(--space-16);
     width: 100%;
   }
 
   /* Cover column full width */
   .misc__cover-col {
     flex: none;
-    gap: 16px;
+    gap: var(--space-16);
     width: 100%;
   }
 
@@ -1759,11 +1777,11 @@ a.link:hover {
   display: flex;
   flex-flow: column;
   align-items: flex-start;
-  gap: 24px;
+  gap: var(--space-24);
 }
 
 .timezone__datetime {
-  gap: 24px;
+  gap: var(--space-24);
 }
 
 .timezone__weather {
@@ -1778,7 +1796,7 @@ a.link:hover {
 .like-button {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   border: 0;
@@ -1788,21 +1806,21 @@ a.link:hover {
 
 @media (min-width: 600px) and (max-width: 1199.98px) {
   .timezone__right > .rt--note {
-    gap: 20px;
+    gap: var(--space-20);
   }
 
   .timezone__datetime {
-    gap: 20px;
+    gap: var(--space-20);
   }
 }
 
 @media (max-width: 599.98px) {
   .timezone__right > .rt--note {
-    gap: 24px;
+    gap: var(--space-24);
   }
 
   .timezone__datetime {
-    gap: 16px;
+    gap: var(--space-16);
   }
 }
 
