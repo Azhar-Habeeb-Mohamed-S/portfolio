@@ -3,7 +3,9 @@
 A one-page personal portfolio — a hand-built static clone of
 <https://powerful-herring-025226.framer.app/> for Azhar Habeeb Mohamed S.
 
-**Live site:** <https://azhar-habeeb-mohamed-s.github.io/portfolio/>
+Vercel is the primary deployment. The
+[GitHub Pages site](https://azhar-habeeb-mohamed-s.github.io/portfolio/) is a
+limited secondary version.
 
 ---
 
@@ -13,21 +15,21 @@ The **published site is fully static**: plain HTML, CSS and JavaScript, with no
 framework, no build step and no runtime dependencies. Local tooling (lint,
 format, tests) uses npm packages, but none of it ships to the browser.
 
-| File                           | Purpose                                                                                                 |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `index.html`                   | All page content, one commented section per page section.                                               |
-| `styles.css`                   | All styling, including the local overrides and the reduced-motion rule at the end. No remote `@import`. |
-| `script.js`                    | Clock, Hong Kong weather, scroll-drawn rules, and the like button.                                      |
-| `fonts.css` / `fonts/`         | Local Inter font subsets (42 `.woff2` files).                                                           |
-| `images/`                      | Project cover poster and favicons.                                                                      |
-| `supabase-config.js`           | Generated at build time from environment variables (empty by default).                                  |
-| `SUPABASE.md`                  | Supabase setup, SQL, security notes and the read-only audit query.                                      |
-| `HANDOVER.md`                  | Full design/implementation reference.                                                                   |
-| `tests/`                       | Unit tests for the clock, rules, like button and ElevenLabs visibility.                                 |
-| `scripts/verify.py`            | Structural sanity checks (HTML, CSS, local assets).                                                     |
-| `scripts/generate-config.js`   | Generates `supabase-config.js` from env vars / `.env`.                                                  |
-| `.github/workflows/ci.yml`     | Lint, format check, tests and structure checks on push/PR.                                              |
-| `.github/workflows/deploy.yml` | Builds `supabase-config.js` from secrets and deploys to Pages.                                          |
+| File                           | Purpose                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| `index.html`                   | All page content, one commented section per page section.                      |
+| `styles.css`                   | All styling, responsive rules and reduced-motion support. No remote `@import`. |
+| `script.js`                    | Clock, Hong Kong weather, scroll-drawn rules, and the like button.             |
+| `fonts.css` / `fonts/`         | Local Inter font subsets (42 `.woff2` files).                                  |
+| `images/`                      | Project cover poster and favicons.                                             |
+| `supabase-config.js`           | Generated browser config with public Supabase defaults.                        |
+| `SUPABASE.md`                  | Supabase setup, SQL, security notes and the read-only audit query.             |
+| `HANDOVER.md`                  | Full design/implementation reference.                                          |
+| `tests/`                       | Unit tests for the clock, rules, like button and ElevenLabs visibility.        |
+| `scripts/verify.py`            | Structural sanity checks (HTML, CSS, local assets).                            |
+| `scripts/generate-config.js`   | Generates `supabase-config.js` from env vars / `.env`.                         |
+| `.github/workflows/ci.yml`     | Lint, format check, tests and structure checks on push/PR.                     |
+| `.github/workflows/deploy.yml` | Legacy custom Pages workflow; not the configured branch-based Pages source.    |
 
 All asset paths are relative, so the page works from disk, from any static
 server, and from the GitHub Pages site root.
@@ -44,7 +46,7 @@ Weather data is adapted from [Open-Meteo](https://open-meteo.com/) under
 
 ```powershell
 npm ci                 # install dev tooling once
-npm run config         # generate supabase-config.js from .env (or leave empty)
+npm run config         # generate supabase-config.js from .env or public defaults
 
 python -m http.server 8123 --bind 0.0.0.0
 # then open http://127.0.0.1:8123/index.html
@@ -55,17 +57,19 @@ recommended so network behaviour matches production.
 
 ### Scripts
 
-| Command                    | What it does                                                           |
-| -------------------------- | ---------------------------------------------------------------------- |
-| `npm run lint`             | ESLint (JS), Stylelint (CSS), html-validate (HTML).                    |
-| `npm run format`           | Prettier — apply formatting.                                           |
-| `npm run format:check`     | Prettier — verify formatting.                                          |
-| `npm test`                 | Run Node and Python standard-library tests.                            |
-| `npm run config`           | Write `supabase-config.js` from `.env` / environment.                  |
-| `python scripts/verify.py` | HTML structure, CSS braces, local assets, no inline styles/remote CSS. |
-| `npm run check`            | lint + format:check + test.                                            |
+| Command                    | What it does                                                            |
+| -------------------------- | ----------------------------------------------------------------------- |
+| `npm run lint`             | ESLint (JS), Stylelint (CSS), html-validate (HTML).                     |
+| `npm run format`           | Prettier — apply formatting.                                            |
+| `npm run format:check`     | Prettier — verify formatting.                                           |
+| `npm test`                 | Run Node and Python standard-library tests.                             |
+| `npm run test:browser`     | Run Playwright tests in Chromium and WebKit (requires browser engines). |
+| `npm run config`           | Write `supabase-config.js` from `.env` / environment.                   |
+| `python scripts/verify.py` | HTML structure, CSS braces, local assets, no inline styles/remote CSS.  |
+| `npm run check`            | lint + format:check + test.                                             |
 
-CI runs all of these on every push and pull request to `main`.
+The existing CI workflow runs the non-browser checks on push and pull request.
+Install Playwright browser engines before running the browser suite locally.
 
 The JavaScript tests boot the real scripts in a `vm` context with small DOM/fetch
 stubs. They cover the clock (including the no-`Intl` fallback), scroll rules, the like
@@ -75,44 +79,30 @@ desktop-only visibility. Python tests check the info-section list structure.
 
 ---
 
-## Supabase likes (optional, environment-driven)
+## Supabase likes
 
-Likes are stored per browser in `localStorage` by default. To make the count
-shared by everyone:
+The generated configuration has public defaults for the existing shared
+counter; the publishable key is not a secret. The browser remembers its own
+liked state. If configured Supabase cannot be reached, likes are disabled with
+a retry message; an intentionally unconfigured site uses a local counter.
 
-1. Create the free Supabase project and run the SQL in [`SUPABASE.md`](SUPABASE.md).
-2. Copy `.env.example` to `.env` and fill in `SUPABASE_URL` and
-   `SUPABASE_ANON_KEY`. **Do not commit `.env`** — it is gitignored.
-3. Locally run `npm run config` to generate `supabase-config.js`.
-4. For Vercel, add both values in the project's **Settings → Environment
-   Variables** and redeploy. For GitHub Pages, add them as repository secrets
-   (Settings → Secrets and variables → Actions). Each deployment generates the
-   config file from its own environment.
-
-The key was moved **out of the repository**: `supabase-config.js` is generated
-(an empty placeholder is tracked), and no real key remains
-in the current files. **It is still present in git history** from before this
-change — rotate the Supabase publishable key (Project Settings → API → Rotate)
-and update the secrets.
-
-A publishable key is public by design; security is enforced by RLS and the
-`adjust_site_likes` RPC. See the audit checklist and read-only audit query in
-[`SUPABASE.md`](SUPABASE.md). If the values are blank or Supabase is down, the
-site quietly falls back to the per-browser counter.
+**Do not deploy the current changes yet.** The migration passed isolated
+PostgreSQL tests but the owner must separately approve and apply it. See
+[`SUPABASE.md`](SUPABASE.md) for the rollout, rollback and security checks.
+Never put a service-role key in the site.
 
 ---
 
 ## Deployment
 
-Deployment is handled by GitHub Actions. **One-time setup:** in
-**Settings → Pages → Build and deployment**, set **Source: GitHub Actions**.
-
-After that, every push to `main`:
-
-1. Runs CI (lint, format, tests, structure checks).
-2. Generates `supabase-config.js` from the repository secrets.
-3. Stages only the published files and deploys them to Pages via
-   `actions/deploy-pages`.
+Vercel builds and serves the primary site, including the ElevenLabs eligibility
+API. GitHub Pages publishes the tracked `main` branch directly; it does not
+generate configuration from Actions secrets or serve the API itself. The
+pending frontend changes request the API from the Vercel URL in the repository
+homepage metadata; the API permits requests from the Pages origin. Verify that
+the Vercel URL is publicly reachable and update `elevenlabs-loader.js` if it
+changes. The cross-origin integration has not been verified against the live
+deployment. Pushing to `main` can publish both versions.
 
 > GitHub Pages and browsers cache HTML/CSS for a few minutes. Hard-reload
 > (`Ctrl+F5`) when verifying a deployment.
@@ -132,6 +122,5 @@ tablet 600–1199.98px, mobile ≤ 599.98px.
 - The hairline rules skip their transition under `prefers-reduced-motion`.
 - Timers and listeners are suspended on `pagehide` and restored on `pageshow`
   (so browser back/forward-cache restoration still works).
-- The grey cover image is the original design's placeholder. Earlier `xxx`
-  copy placeholders were replaced with real text; see
-  [`HANDOVER.md`](HANDOVER.md) for the remaining deliberate differences.
+- Some visible `xxx` copy placeholders remain intentionally. Media includes
+  local assets and externally hosted images; see [`HANDOVER.md`](HANDOVER.md).

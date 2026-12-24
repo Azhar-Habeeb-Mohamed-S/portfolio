@@ -16,8 +16,8 @@ A one-page personal portfolio, rebuilt as a **1:1 static copy** of
 | Build tool?    | **None for the site.** npm is used only for local lint/format/test tooling (ESLint, Stylelint, html-validate, Prettier). No bundler, no compile step; none of it ships to the browser.         |
 | What is it?    | Three hand-written files — `index.html`, `styles.css`, `script.js` — plus font and image assets.                                                                                               |
 | Dependencies   | One optional external script: the ElevenLabs conversational-agent embed (`unpkg.com/@elevenlabs/convai-widget-embed`). The page works without it; only the “Talk to an agent” pill disappears. |
-| Hosting        | GitHub Pages, deployed by `.github/workflows/deploy.yml` from `main`.                                                                                                                          |
-| How to publish | `git push origin main` — CI runs, then Actions deploys to Pages.                                                                                                                               |
+| Hosting        | Vercel is primary; GitHub Pages is a limited, branch-published secondary site.                                                                                                                 |
+| How to publish | After the owner applies the validated migration, pushing `main` can publish both sites.                                                                                                        |
 
 You can open `index.html` directly from disk, or serve the folder with any static
 file server. There is no server-side code and no production database in this repo.
@@ -31,24 +31,24 @@ python -m http.server 8123 --bind 0.0.0.0
 
 ## 2. File map
 
-| Path                           | Size                | Role                                                                                                       |
-| ------------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `index.html`                   | ~29 KB              | All page content. One `<section>` per page section, every block commented.                                 |
-| `styles.css`                   | ~35 KB / 1740 lines | All styling: 16 numbered base sections (fully inlined, no remote import), local overrides, reduced motion. |
-| `script.js`                    | ~8 KB               | Three behaviours: live clock, rule reveal animation, footer like button (localStorage or Supabase).        |
-| `supabase-config.js`           | —                   | Generated from env vars / repo secrets; tracked with empty values, gitignored when generated locally.      |
-| `SUPABASE.md`                  | —                   | First-time setup, SQL, security notes and the read-only RLS/RPC audit query.                               |
-| `fonts.css` / `fonts/`         | 42 files            | Local Inter subsets.                                                                                       |
-| `images/`                      | 3 PNGs              | Grey poster and two favicons. The portrait slot is intentionally empty.                                    |
-| `README.md`                    | —                   | Project overview, scripts, env setup and deployment.                                                       |
-| `HANDOVER.md`                  | —                   | This document.                                                                                             |
-| `tests/`                       | —                   | Node and Python standard-library tests for site behavior and info lists.                                   |
-| `scripts/verify.py`            | —                   | Structural sanity checks (HTML/CSS/assets).                                                                |
-| `scripts/generate-config.js`   | —                   | Writes `supabase-config.js` from `.env` / environment.                                                     |
-| `.github/workflows/ci.yml`     | —                   | Lint, format, tests and structure checks.                                                                  |
-| `.github/workflows/deploy.yml` | —                   | Generates config from secrets and deploys to Pages.                                                        |
-| `.gitattributes`               | —                   | Forces LF line endings and marks media as binary.                                                          |
-| `.gitignore`                   | —                   | Editor/OS noise, `node_modules/`, `.env`, generated config.                                                |
+| Path                           | Size     | Role                                                                                                |
+| ------------------------------ | -------- | --------------------------------------------------------------------------------------------------- |
+| `index.html`                   | ~29 KB   | All page content. One `<section>` per page section, every block commented.                          |
+| `styles.css`                   | —        | All styling: numbered sections, responsive rules and reduced motion; no remote import.              |
+| `script.js`                    | ~8 KB    | Three behaviours: live clock, rule reveal animation, footer like button (localStorage or Supabase). |
+| `supabase-config.js`           | —        | Generated browser config with tracked public Supabase defaults.                                     |
+| `SUPABASE.md`                  | —        | First-time setup, SQL, security notes and the read-only RLS/RPC audit query.                        |
+| `fonts.css` / `fonts/`         | 42 files | Local Inter subsets.                                                                                |
+| `images/`                      | 3 PNGs   | Grey poster and two favicons. The portrait slot is intentionally empty.                             |
+| `README.md`                    | —        | Project overview, scripts, env setup and deployment.                                                |
+| `HANDOVER.md`                  | —        | This document.                                                                                      |
+| `tests/`                       | —        | Node and Python standard-library tests for site behavior and info lists.                            |
+| `scripts/verify.py`            | —        | Structural sanity checks (HTML/CSS/assets).                                                         |
+| `scripts/generate-config.js`   | —        | Writes `supabase-config.js` from `.env` / environment.                                              |
+| `.github/workflows/ci.yml`     | —        | Lint, format, tests and structure checks.                                                           |
+| `.github/workflows/deploy.yml` | —        | Legacy custom workflow; Pages currently publishes directly from the branch.                         |
+| `.gitattributes`               | —        | Forces LF line endings and marks media as binary.                                                   |
+| `.gitignore`                   | —        | Editor/OS noise, `node_modules/`, `.env`, generated config.                                         |
 
 `supabase-config.js` is the only generated file; it is not real source.
 
@@ -250,7 +250,7 @@ column, after the note, footer links and email. It inherits the note's left edge
 at every width, so it lines up on desktop, tablet and mobile.
 There are **no** per-project like buttons and no separate footer element. The
 heart SVG has a **2.5** stroke width. A global `button` reset plus the
-`.like-button` rules in the local override block of `styles.css` keep the native
+`.like-button` rules in section 14 of `styles.css` keep the native
 grey "box" from appearing; there are no inline `style=` attributes left in the
 HTML. Keyboard focus underlines the count instead of drawing an outline box.
 The number uses the same font, size, weight and OpenType features as the body
@@ -299,21 +299,16 @@ frame).
 
 ### 5.3 Footer like (section 3)
 
-- Key: `azhar-site-like` in `localStorage`, shape
-  `{"liked": true, "count": 1}`. It remembers **this browser's** like; the
-  count can come from Supabase instead.
+- Key: `azhar-site-like` in `localStorage`, containing the browser's liked
+  state, displayed count and, while unresolved, a pending operation ID.
 - `render()` — writes the count, toggles `.is-liked`, updates `aria-pressed`
   and `aria-label` (“Like this site” / “Unlike this site”).
-- `readCount()` / `adjustCount(delta)` — with `supabase-config.js` filled in,
-  the count is read from the single `site_likes` row and changed through the
-  `adjust_site_likes` RPC. The server response is authoritative.
-- The click handler flips `.is-liked`, updates optimistically, persists the
-  liked flag, then reconciles with the server. If Supabase is unreachable it
-  falls back to the local count for the session; clicks are ignored while a
-  request is in flight.
-- All storage access is wrapped in `try/catch` so private mode or corrupt data
-  cannot break the button. On a failed RPC the exact pre-click count is restored
-  (an arithmetic undo is wrong when the optimistic increment was clamped at 0).
+- `readCount()` and `adjustCount()` use the shared row and the idempotent
+  `adjust_site_likes_once` RPC. The UI keeps the previous state until the
+  outcome is confirmed. Rejected changes preserve it and show a message.
+- Shared likes are disabled while loading or if the service is unreachable.
+  An uncertain write keeps its ID across reload and is retried using that
+  same ID. Local-only mode is used only when configuration is absent.
 - Timers and listeners are registered, then suspended on `pagehide` and
   re-registered on `pageshow`, so browser back/forward-cache restoration keeps
   a live clock. Setup: see `SUPABASE.md`.
@@ -326,8 +321,7 @@ frame).
 
 Edit `index.html` only. Keep the surrounding classes — they drive the layout.
 `&amp;` is used for `&`, `&nbsp;` keeps words together where the original did.
-The original site's `xxx` placeholders were replaced with real copy; the grey
-cover image is the remaining deliberate placeholder from the original design.
+Some visible `xxx` copy placeholders are intentionally retained.
 
 ### Add a project
 
@@ -337,12 +331,9 @@ change — the list is laid out by the flex gap.
 
 ### Replace a poster / add media
 
-The five media slots are plain `<img class="video" src="images/SJCvb3fap5nW9LnMleHN23RfwrA.png">`.
-Replace the `src` with a new file in `images/` (keep `object-fit: cover`).
-If real videos are ever wanted again, swap the `<img>` for a
-`<video src="…" autoplay loop muted playsinline poster="…">`; the original
-played them automatically when scrolled into view, which would need the
-observer code restored.
+The page uses a mix of local image assets and externally hosted media. Inspect
+the relevant slot in `index.html` before replacing it, and preserve its layout
+and accessible alternative text.
 
 ### Change the clock
 
@@ -364,11 +355,9 @@ above `He/him` and above the clock - use the same class and the same timing.
 
 ### Turn on shared likes
 
-Follow `SUPABASE.md`: create the free project, run the SQL once, then put the
-Project URL and publishable key in `.env` (locally) or repository secrets (for
-deploys). `supabase-config.js` is generated by `npm run config` / the deploy
-workflow — do not edit it by hand. The markup, CSS and localStorage fallback
-stay the same.
+Follow `SUPABASE.md` for the required owner-run migration and deployment order.
+The tracked generated configuration already contains public defaults; Vercel
+environment values can override them. Pages serves the tracked file directly.
 
 ### Adjust breakpoints
 
@@ -398,8 +387,7 @@ These are client-approved changes; do not “fix” them back without asking.
 
 1. **Framer badge removed** — the “Made in Framer” pill, its CSS and its two SVG
    files are gone. No reference to `framer.com` remains.
-2. **Media removed** — the two project videos and two GIFs were deleted. Every
-   media slot now shows the original grey poster image.
+2. **Media** — project slots include locally and externally hosted assets.
 3. **Digital time/date moved** — it sits directly **below** the analogue clock
    (24/20/16 px gap) instead of the original right-hand position.
 4. **One like button only** — a single heart + count directly below the note
@@ -407,8 +395,7 @@ These are client-approved changes; do not “fix” them back without asking.
    first client round are gone.
 5. **Real note copy** — the original's three `xxx` lines were replaced with two
    lines of real text, in the last quarter of the timezone row at the same
-   x-position as the original's note. The other `xxx` copy placeholders were
-   likewise replaced with real project text.
+   x-position as the original's note. Some other `xxx` placeholders remain.
 6. **Empty portrait slot** — the old avatar image was removed; `.info__avatar`
    keeps an empty 85 x 95 frame for the client’s own photo.
 
@@ -436,19 +423,20 @@ either way.
 
 ### Deploy
 
-Deployment is handled by `.github/workflows/deploy.yml`. One-time setup:
-**Settings → Pages → Build and deployment → Source: GitHub Actions.**
-
-After that, each push to `main` runs CI and then deploys generated static files.
-Check the build:
+Vercel builds the primary site. GitHub Pages currently publishes the tracked
+`main` branch directly; the legacy custom workflow is not its configured
+publishing source. The pending Pages frontend requests the ElevenLabs
+eligibility API from Vercel, which must be publicly reachable. Its configured
+URL comes from the repository homepage metadata and has not been verified
+against the live deployment. Before pushing the current frontend, complete the
+migration rollout described in `SUPABASE.md`. Check Pages with:
 
 ```powershell
 gh api repos/Azhar-Habeeb-Mohamed-S/portfolio/pages/builds/latest --jq '{status, commit}'
 ```
 
-The deploy workflow reads `SUPABASE_URL` and `SUPABASE_ANON_KEY` from repository
-secrets; without them `supabase-config.js` is generated empty and likes stay
-local.
+The Vercel build generates configuration from environment values or the public
+defaults; Pages serves the tracked configuration.
 
 **Cache gotcha:** GitHub Pages and browsers cache HTML/CSS for several minutes.
 When verifying a deploy, hard-reload (`Ctrl+F5`) or disable cache in DevTools,
