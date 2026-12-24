@@ -666,7 +666,7 @@ a.link:hover {
   height: min-content;
   padding: 0;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* Cover column (35%) */
@@ -681,7 +681,7 @@ a.link:hover {
   height: min-content;
   padding: 0;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* Cover frame - portrait aspect ratio */
@@ -862,7 +862,7 @@ a.link:hover {
   height: min-content;
   padding: 0;
   position: relative;
-  overflow: clip;
+  overflow: visible;
 }
 
 .info__bio > .copy + .copy,
@@ -934,7 +934,7 @@ a.link:hover {
   height: min-content;
   padding: 0;
   position: relative;
-  overflow: clip;
+  overflow: visible;
 }
 
 /* Vertical list of quotes */
@@ -997,7 +997,7 @@ a.link:hover {
   height: min-content;
   padding: 0;
   position: relative;
-  overflow: clip;
+  overflow: visible;
 }
 
 /* Clock + digital time stack */
@@ -1018,6 +1018,10 @@ a.link:hover {
 /* The two placeholder rows sit on the right side of the timezone row, in the
    last quarter - the same x-position as the note on the original page. */
 .timezone__right > .rt--note {
+  display: flex;
+  flex-flow: column;
+  align-items: flex-start;
+  gap: var(--space-24);
   flex: 0.25 0 0;
   width: 1px;
 }
@@ -1046,7 +1050,7 @@ a.link:hover {
   height: min-content;
   padding: 0;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* Time/date text wrapper (shrink-wrapped) */
@@ -1061,7 +1065,7 @@ a.link:hover {
   height: min-content;
   padding: 0;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* Fixed-width text box (97px, as in the original) */
@@ -1076,7 +1080,7 @@ a.link:hover {
   height: min-content;
   padding: 0;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* Time line */
@@ -1091,7 +1095,7 @@ a.link:hover {
   height: min-content;
   padding: 0;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   background: var(--bg);
 }
 
@@ -1107,7 +1111,16 @@ a.link:hover {
   height: min-content;
   padding: 0;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
+}
+
+.timezone__weather {
+  flex-flow: column;
+  gap: 0;
+}
+
+.timezone__weather:not([hidden]) {
+  display: flex;
 }
 
 /* The digital time, date, and weather match the body text size */
@@ -1210,8 +1223,13 @@ a.link:hover {
   width: max-content;
   align-items: center;
   gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--copy);
   line-height: 1.5em;
+  align-self: flex-start;
 }
 
 /* Keyboard focus: underline the count instead of drawing a box around the
@@ -1364,6 +1382,7 @@ a.link:hover {
 
   .timezone__right > .rt--note {
     flex: 0.35 0 0;
+    gap: var(--space-20);
   }
 
   .timezone__right > .rt--note > .copy {
@@ -1604,6 +1623,10 @@ a.link:hover {
     width: 100%;
   }
 
+  .timezone__right > .rt--note {
+    gap: var(--space-16);
+  }
+
   .timezone__right > .rt--note > .copy {
     line-height: 16px;
   }
@@ -1790,77 +1813,6 @@ a.link:hover {
 
   .timezone__date .clock-text {
     white-space: nowrap;
-  }
-}
-
-/* ==========================================================================
-   Local overrides (previously a separate overlay + remote stylesheet import).
-   Kept after the base stylesheet so these fixes win the cascade.
-   ========================================================================== */
-
-/* Text-bearing flex containers must not crop content when their children wrap. */
-.info__main,
-.testimonials__right,
-.timezone__right,
-.timezone__datetime,
-.timezone__datetime-inner,
-.timezone__clock-text,
-.timezone__time,
-.timezone__date,
-.misc__row,
-.misc__cover-col {
-  overflow: visible;
-}
-
-/* Keep the footer like control on the same left edge as the note above it. */
-.timezone__right > .rt--note {
-  display: flex;
-  flex-flow: column;
-  align-items: flex-start;
-  gap: var(--space-24);
-}
-
-.timezone__datetime {
-  gap: var(--space-24);
-}
-
-.timezone__weather {
-  flex-flow: column;
-  gap: 0;
-}
-
-.timezone__weather:not([hidden]) {
-  display: flex;
-}
-
-.like-button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  align-self: flex-start;
-}
-
-@media (min-width: 600px) and (max-width: 1199.98px) {
-  .timezone__right > .rt--note {
-    gap: var(--space-20);
-  }
-
-  .timezone__datetime {
-    gap: var(--space-20);
-  }
-}
-
-@media (max-width: 599.98px) {
-  .timezone__right > .rt--note {
-    gap: var(--space-16);
-  }
-
-  .timezone__datetime {
-    gap: var(--space-16);
   }
 }
 
