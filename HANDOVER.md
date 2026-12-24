@@ -194,9 +194,9 @@ empty image layer), a paragraph, and a short meta list. Cover ratio
      Explorations, Communities, Podcasts).
 
 The biography uses separate paragraphs; Socials and the reference groups use
-headings and lists. Each heading has a 20 px gap before its list, and reference
-groups have 24 px between them at every breakpoint. Experience entries retain
-one blank text line between them.
+headings and lists. Each heading has a 20 px gap before its list on desktop and
+tablet, and 16 px on mobile. Reference groups have 24 px between them at every
+breakpoint. Experience entries retain one blank text line between them.
 
 The section has `scroll-margin-top: 56px` so anchor jumps clear the top edge.
 
