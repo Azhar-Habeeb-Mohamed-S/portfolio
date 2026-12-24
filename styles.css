@@ -1585,7 +1585,7 @@ a.link:hover {
 
   /* List gaps */
   .testimonials__list {
-    gap: var(--space-16);
+    gap: var(--space-32);
   }
 
   /* Timezone stacks */

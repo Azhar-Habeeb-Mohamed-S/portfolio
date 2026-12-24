@@ -208,6 +208,7 @@ The section has `scroll-margin-top: 56px` so anchor jumps clear the top edge.
 
 `Testimonials` label on the left; five `.testimonial` entries on the right. Each
 entry is a quote (`.rt--quote`) plus an attribution (`.rt--attribution`).
+The list gap is 48 px on desktop, 40 px on tablet and 32 px on mobile.
 
 ### 4.6 Second rule
 
