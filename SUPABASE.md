@@ -1,11 +1,14 @@
 # Shared likes with Supabase — setup guide
 
-The site currently stores likes **per browser** in `localStorage`. Follow this
-once and every visitor will see the same, shared count.
+The tracked configuration contains a **public publishable** key and points to
+the existing shared counter. `localStorage` remembers this browser's liked
+state. The guide below also covers setting up a different Supabase project.
 
-The code is already in place (`script.js` + the config generator). You only need
-to create a free Supabase project, run one SQL query, and set two environment
-variables. `supabase-config.js` is generated from them — never edited by hand.
+The migration in `supabase/migrations/20260705000000_idempotent_likes.sql`
+passed isolated PostgreSQL 16 tests using the documented legacy setup. The
+owner reported running it successfully in the live SQL Editor, and the
+matching frontend is on `main`. A live Like click has since reported a
+failure; its cause and the live API configuration have not been confirmed.
 
 ---
 
@@ -30,11 +33,9 @@ Copy:
 - **publishable** key (shown as "anon public" in older dashboards) — a long
   string starting with `eyJ...` or `sb_publishable_...`
 
-This key is _designed to be public_ — it is safe in a static site. The database
-is protected by Row Level Security (set up in the next step), so nobody can use
-it to read or write anything except the like count. Even so, keeping it in
-environment variables / repository secrets keeps it out of the source files and
-makes rotation a settings change rather than a code change.
+This key is _designed to be public_ and is present in the generated tracked
+configuration. Never use a secret or service-role key in the browser. RLS and
+the function grants, not secrecy of the publishable key, protect the database.
 
 ## 3. Create the counter (one SQL query)
 
@@ -123,13 +124,40 @@ revoke all on function public.adjust_site_likes(integer) from public;
 grant execute on function public.adjust_site_likes(integer) to anon, authenticated;
 ```
 
-You should see `Success. No rows returned`. It is safe to run the query again.
+You should see `Success. No rows returned`. For an existing project, review
+the current database configuration before rerunning setup SQL.
 
-## 4. Turn it on
+## 4. Apply the idempotent-operations migration
+
+For an existing project, the original counter and rate-limit setup must already
+exist; for a new project, run section 3 first. When setting up another project,
+the owner should back up the database and approve the change, then run the entire
+`supabase/migrations/20260705000000_idempotent_likes.sql` file in the Supabase
+SQL Editor. It retains the original RPC for old deployed clients and adds a
+separate rate-limited function and private operation table.
+
+Verify the new function without mutating the counter using the publishable
+credentials and a POST to `/rest/v1/rpc/adjust_site_likes_once` with
+`{"p_operation_id":null,"p_delta":0}`. It must return a JSON object with
+`status` equal to `read` and the current integer `count`. Confirm RLS is enabled
+on `like_operations` and anonymous users have no direct table privileges.
+Confirm the live Like button works before considering the setup verified.
+
+The operation table retains IDs and outcomes so retries, including after reload,
+cannot apply the same change twice. It will grow with usage; deleting entries
+can make a delayed retry apply again, so do not prune it without a deliberate
+retention/reconciliation design.
+
+**Rollback:** first roll back the frontend to a version using the legacy RPC.
+Keep the new function and operation records while any new-version clients could
+still retry; removing them would strand pending operations. The migration does
+not change the legacy function. Do not roll back by dropping operation records.
+
+## 5. Configure deployments
 
 **Locally:** copy `.env.example` to `.env`, fill in the two values from step 2,
-then run `npm run config`. This writes `supabase-config.js`; do not commit
-generated credentials.
+then run `npm run config`. This writes `supabase-config.js`. If values are
+absent, the generator uses its existing public defaults.
 
 ```dotenv
 SUPABASE_URL=https://abcdefgh.supabase.co
@@ -141,30 +169,28 @@ SUPABASE_ANON_KEY=eyJ...
 after saving them. The Vercel build generates the browser configuration from
 these values before staging the site.
 
-**On GitHub Pages:** add `SUPABASE_URL` and `SUPABASE_ANON_KEY` under
-**Settings → Secrets and variables → Actions → New repository secret**. The
-deploy workflow reads them and generates the config during the Pages build.
+**On GitHub Pages:** the current Pages configuration publishes the tracked
+branch directly; Actions secrets do not generate its configuration. The
+tracked `supabase-config.js` is the configuration served there.
 
-Once the appropriate deployment finishes, the heart count is shared by everyone
-if the database setup above is complete. If either value is missing, the site
-falls back to the local counter.
-
-> **Key rotation:** an earlier version of this repository contained a real
-> publishable key in a committed `supabase-config.js`. The current files are
-> clean, but that key is still in git history. Rotate it in
-> **Project Settings → API → Rotate key** and use the new value in `.env` and
-> the repository secrets.
+Changing the public key requires updating the generated tracked configuration
+and deployment configuration together. Rotate credentials if they are
+compromised; a publishable key's presence in source is expected.
 
 ---
 
 ## How it behaves
 
 - The count is read from Supabase when the page loads.
-- Clicking the heart calls `adjust_site_likes(1)`; unliking calls it with `-1`.
+- Clicking the heart calls `adjust_site_likes_once` with a persistent operation
+  ID and `+1` or `-1`. Retrying the same ID returns the recorded outcome.
 - `localStorage` still remembers **your** liked/unliked state, so refreshing
   the page does not let the same browser keep adding likes.
-- If Supabase is unreachable (or the values are still blank), the site quietly
-  falls back to the old per-browser counter — the button never breaks.
+- With no configuration, the button uses a per-browser count. If configured
+  Supabase is unreachable, the shared button is disabled with a retry message.
+  An uncertain write is retried using the same ID, not treated as a rollback.
+- If configuration disappears while a shared write is unresolved, the button
+  stays disabled until that configuration is restored and the write reconciles.
 
 ## Resetting the count
 
@@ -178,12 +204,9 @@ update public.site_likes set count = 0 where id = 1;
 
 ## Security notes
 
-The publishable (formerly "anon") key is designed to be sent to browsers, so it
-is **not a secret** in the cryptographic sense. We still keep it out of the
-source files: it lives in `.env` locally and in repository secrets for deploys,
-and `supabase-config.js` is generated at build time. That keeps the current
-repository clean and makes rotation easy — but the real security boundary is
-always the Supabase project, not the repository.
+The publishable (formerly "anon") key is designed to be sent to browsers and
+is present in the repository. The security boundary is the Supabase project,
+not the secrecy of that key.
 
 Security is enforced in the Supabase project, not in this repository. To audit
 it, paste the following **read-only** query into **SQL Editor → New query** and
@@ -217,7 +240,8 @@ select p.proname,
        pg_get_functiondef(p.oid) as definition
 from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
-where n.nspname = 'public' and p.proname = 'adjust_site_likes';
+where n.nspname = 'public'
+  and p.proname in ('adjust_site_likes', 'adjust_site_likes_once');
 ```
 
 Then periodically verify the following (or compare the query output against it):
@@ -227,20 +251,15 @@ Then periodically verify the following (or compare the query output against it):
    must be no INSERT, UPDATE or DELETE grant.
 3. **The read policy exists** and only allows SELECT (`Anyone can read the like
 count`).
-4. **The RPC is the only write path.**
-   `public.adjust_site_likes(integer)` is `SECURITY DEFINER`, accepts only
-   `+1`/`-1` (anything else is ignored), throttles each client IP to 10 changes
-   an hour, clamps the value with `greatest(0, count + delta)`, and EXECUTE is
-   granted only to `anon`/`authenticated`. Confirm `revoke all ... from public`
-   was run.
-5. **The client still only sends ±1.** `script.js` calls it with `1` or `-1`,
-   and the function rejects anything else. The per-IP throttle is best effort:
+4. **The RPCs are the only write paths.** Both functions are `SECURITY DEFINER`,
+   share the 10-per-hour IP limit and clamp counts at zero. Confirm public
+   EXECUTE was revoked and anonymous/authenticated execution was granted.
+5. **The client only sends ±1 for writes.** The per-IP throttle is best effort:
    a client that spoofs `x-forwarded-for` can bypass it, and a static site has
    no per-account identity. A hard limit needs Supabase auth or a server
    endpoint that holds the secret.
-6. **Rotate the old key** (see step 4) because it remains in git history, and
-   rotate again whenever you suspect misuse. Treat a publishable key as a public
-   identifier, not a credential — but do not reintroduce it into tracked files.
+6. Confirm RLS on `like_rate` and `like_operations`, with no direct access for
+   public, anonymous or authenticated roles.
 
-If you cannot confirm items 1–5, leave the environment variables unset — the
-site works fine with the per-browser fallback counter.
+If these checks fail, investigate and correct the database configuration
+before deploying related changes.

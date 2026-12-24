@@ -15,21 +15,20 @@ The **published site is fully static**: plain HTML, CSS and JavaScript, with no
 framework, no build step and no runtime dependencies. Local tooling (lint,
 format, tests) uses npm packages, but none of it ships to the browser.
 
-| File                           | Purpose                                                                        |
-| ------------------------------ | ------------------------------------------------------------------------------ |
-| `index.html`                   | All page content, one commented section per page section.                      |
-| `styles.css`                   | All styling, responsive rules and reduced-motion support. No remote `@import`. |
-| `script.js`                    | Clock, Hong Kong weather, scroll-drawn rules, and the like button.             |
-| `fonts.css` / `fonts/`         | Local Inter font subsets (42 `.woff2` files).                                  |
-| `images/`                      | Project cover poster and favicons.                                             |
-| `supabase-config.js`           | Generated browser config with public Supabase defaults.                        |
-| `SUPABASE.md`                  | Supabase setup, SQL, security notes and the read-only audit query.             |
-| `HANDOVER.md`                  | Full design/implementation reference.                                          |
-| `tests/`                       | Unit tests for the clock, rules, like button and ElevenLabs visibility.        |
-| `scripts/verify.py`            | Structural sanity checks (HTML, CSS, local assets).                            |
-| `scripts/generate-config.js`   | Generates `supabase-config.js` from env vars / `.env`.                         |
-| `.github/workflows/ci.yml`     | Lint, format check, tests and structure checks on push/PR.                     |
-| `.github/workflows/deploy.yml` | Legacy custom Pages workflow; not the configured branch-based Pages source.    |
+| File                         | Purpose                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| `index.html`                 | All page content, one commented section per page section.                      |
+| `styles.css`                 | All styling, responsive rules and reduced-motion support. No remote `@import`. |
+| `script.js`                  | Clock, Hong Kong weather, scroll-drawn rules, and the like button.             |
+| `fonts.css` / `fonts/`       | Local Inter font subsets (42 `.woff2` files).                                  |
+| `images/`                    | Project cover poster and favicons.                                             |
+| `supabase-config.js`         | Generated browser config with public Supabase defaults.                        |
+| `SUPABASE.md`                | Supabase setup, SQL, security notes and the read-only audit query.             |
+| `HANDOVER.md`                | Full design/implementation reference.                                          |
+| `tests/`                     | Unit tests for the clock, rules, like button and ElevenLabs visibility.        |
+| `scripts/verify.py`          | Structural sanity checks (HTML, CSS, local assets).                            |
+| `scripts/generate-config.js` | Generates `supabase-config.js` from env vars / `.env`.                         |
+| `.github/workflows/ci.yml`   | Lint, format check, tests and structure checks on push/PR.                     |
 
 All asset paths are relative, so the page works from disk, from any static
 server, and from the GitHub Pages site root.
@@ -86,10 +85,10 @@ counter; the publishable key is not a secret. The browser remembers its own
 liked state. If configured Supabase cannot be reached, likes are disabled with
 a retry message; an intentionally unconfigured site uses a local counter.
 
-**Do not deploy the current changes yet.** The migration passed isolated
-PostgreSQL tests but the owner must separately approve and apply it. See
-[`SUPABASE.md`](SUPABASE.md) for the rollout, rollback and security checks.
-Never put a service-role key in the site.
+The owner reported running the idempotent-likes migration in the live Supabase
+SQL Editor. A live Like click has since reported a failure; the cause has not
+been confirmed. See [`SUPABASE.md`](SUPABASE.md) for setup, rollback and
+security checks. Never put a service-role key in the site.
 
 ---
 
@@ -98,11 +97,11 @@ Never put a service-role key in the site.
 Vercel builds and serves the primary site, including the ElevenLabs eligibility
 API. GitHub Pages publishes the tracked `main` branch directly; it does not
 generate configuration from Actions secrets or serve the API itself. The
-pending frontend changes request the API from the Vercel URL in the repository
+frontend requests the API from the Vercel URL in the repository
 homepage metadata; the API permits requests from the Pages origin. Verify that
 the Vercel URL is publicly reachable and update `elevenlabs-loader.js` if it
-changes. The cross-origin integration has not been verified against the live
-deployment. Pushing to `main` can publish both versions.
+changes. The cross-origin integration has not been verified on the live site.
+Pushing to `main` can publish both versions.
 
 > GitHub Pages and browsers cache HTML/CSS for a few minutes. Hard-reload
 > (`Ctrl+F5`) when verifying a deployment.
