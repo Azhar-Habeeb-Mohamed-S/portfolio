@@ -42,7 +42,7 @@ python -m http.server 8123 --bind 0.0.0.0
 | `images/`                      | 3 PNGs              | Grey poster and two favicons. The portrait slot is intentionally empty.                                    |
 | `README.md`                    | —                   | Project overview, scripts, env setup and deployment.                                                       |
 | `HANDOVER.md`                  | —                   | This document.                                                                                             |
-| `tests/`                       | —                   | Dependency-free unit tests for site behavior (`node --test`).                                              |
+| `tests/`                       | —                   | Node and Python standard-library tests for site behavior and info lists.                                   |
 | `scripts/verify.py`            | —                   | Structural sanity checks (HTML/CSS/assets).                                                                |
 | `scripts/generate-config.js`   | —                   | Writes `supabase-config.js` from `.env` / environment.                                                     |
 | `.github/workflows/ci.yml`     | —                   | Lint, format, tests and structure checks.                                                                  |
@@ -192,6 +192,11 @@ empty image layer), a paragraph, and a short meta list. Cover ratio
      ready for the client's own photo), the biography + Socials links, then
      the long reference lists (Experiences, Recognitions, Credentials, Skills,
      Explorations, Communities, Podcasts).
+
+The biography uses separate paragraphs; Socials and the reference groups use
+headings and lists. Each heading has a 20 px gap before its list, and reference
+groups have 24 px between them at every breakpoint. Experience entries retain
+one blank text line between them.
 
 The section has `scroll-margin-top: 56px` so anchor jumps clear the top edge.
 

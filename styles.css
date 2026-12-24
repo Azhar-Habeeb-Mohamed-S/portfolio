@@ -866,6 +866,33 @@ a.link:hover {
   overflow: clip;
 }
 
+.info__bio > .copy + .copy,
+.info__bio > .info__group {
+  margin-top: 1.5em;
+}
+
+.info__group + .info__group {
+  margin-top: var(--space-24);
+}
+
+.info__list {
+  margin: var(--space-20) 0 0;
+  padding: 0;
+  list-style: disc;
+}
+
+.info__list > li::marker {
+  content: "";
+}
+
+.info__experiences > li + li {
+  margin-top: 1.5em;
+}
+
+.info__date {
+  display: block;
+}
+
 /* Avatar frame */
 .info__avatar {
   flex: none;

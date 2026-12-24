@@ -60,18 +60,18 @@ recommended so network behaviour matches production.
 | `npm run lint`             | ESLint (JS), Stylelint (CSS), html-validate (HTML).                    |
 | `npm run format`           | Prettier — apply formatting.                                           |
 | `npm run format:check`     | Prettier — verify formatting.                                          |
-| `npm test`                 | `node --test tests/` (Node's built-in test runner, no test framework). |
+| `npm test`                 | Run Node and Python standard-library tests.                            |
 | `npm run config`           | Write `supabase-config.js` from `.env` / environment.                  |
 | `python scripts/verify.py` | HTML structure, CSS braces, local assets, no inline styles/remote CSS. |
 | `npm run check`            | lint + format:check + test.                                            |
 
 CI runs all of these on every push and pull request to `main`.
 
-The tests boot the real scripts in a `vm` context with small DOM/fetch stubs.
-They cover the clock (including the no-`Intl` fallback), scroll rules, the like
+The JavaScript tests boot the real scripts in a `vm` context with small DOM/fetch
+stubs. They cover the clock (including the no-`Intl` fallback), scroll rules, the like
 button (success, unlike, exact rollback, zero clamp, local-only, corrupt
 storage), pagehide/pageshow lifecycle, and the ElevenLabs widget/footer link's
-desktop-only visibility.
+desktop-only visibility. Python tests check the info-section list structure.
 
 ---
 
