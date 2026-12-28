@@ -1,9 +1,9 @@
 name: Like button health check
 
-# Checks the live site and Supabase once a day without changing the like count.
+# Checks the live site and Supabase at month-end without changing the like count.
 on:
   schedule:
-    - cron: "23 4 * * *"
+    - cron: "0 9 28-31 * *"
   workflow_dispatch:
 
 permissions:
@@ -14,13 +14,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Check whether to run
+        id: date
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$(date -d tomorrow +%d)" == "01" ]]; then
+            echo "run-check=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run-check=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Check out repository
+        if: ${{ steps.date.outputs.run-check == 'true' }}
         uses: actions/checkout@v4
 
       - name: Use Node.js
+        if: ${{ steps.date.outputs.run-check == 'true' }}
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
       - name: Check the live like button
+        if: ${{ steps.date.outputs.run-check == 'true' }}
         run: node scripts/check-likes.js https://portfolio-mu-five-g7pjgnktnh.vercel.app
