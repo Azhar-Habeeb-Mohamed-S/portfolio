@@ -1,0 +1,5 @@
+# These social profile hosts block or rate-limit automated link checks.
+exclude = [
+  '^https://www\.linkedin\.com/in/',
+  '^https://www\.instagram\.com/helloazhar123/?$',
+]
