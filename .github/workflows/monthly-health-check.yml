@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 jobs:
   check-date:
@@ -72,28 +71,85 @@ jobs:
         if: always()
         run: npx --yes html-validate "**/*.html"
 
-      - name: Report failure
+      - name: Report failure to Linear
         if: failure()
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const title = "Monthly portfolio health check failed";
-            const { owner, repo } = context.repo;
-            for await (const response of github.paginate.iterator(github.rest.issues.listForRepo, {
-              owner,
-              repo,
-              state: "open",
-              per_page: 100,
-            })) {
-              if (response.data.some(issue => !issue.pull_request && issue.title === title)) {
-                core.info("An open issue already exists.");
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node <<'NODE'
+          const title = "Monthly portfolio health check failed";
+
+          async function linear(query, variables = {}) {
+            if (!process.env.LINEAR_API_KEY) {
+              throw new Error("LINEAR_API_KEY is not configured");
+            }
+            const response = await fetch("https://api.linear.app/graphql", {
+              method: "POST",
+              headers: {
+                Authorization: process.env.LINEAR_API_KEY,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ query, variables }),
+            });
+            if (!response.ok) {
+              throw new Error(`Linear API returned HTTP ${response.status}`);
+            }
+            const result = await response.json();
+            if (result.errors?.length || !result.data) {
+              throw new Error(`Linear GraphQL error: ${JSON.stringify(result.errors)}`);
+            }
+            return result.data;
+          }
+
+          async function main() {
+            const teams = await linear("{ teams { nodes { id } } }");
+            const teamId = teams.teams.nodes[0]?.id;
+            if (!teamId) throw new Error("No Linear team is available");
+
+            let after = null;
+            do {
+              const { issues } = await linear(
+                `query ($title: String!, $after: String) {
+                  issues(first: 100, after: $after, filter: {
+                    title: { eq: $title }
+                    state: { type: { nin: ["completed", "canceled", "duplicate"] } }
+                  }) {
+                    nodes { title }
+                    pageInfo { hasNextPage endCursor }
+                  }
+                }`,
+                { title, after },
+              );
+              if (issues.nodes.some(issue => issue.title === title)) {
+                console.log("An open Linear issue already exists.");
                 return;
               }
-            }
-            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
-            await github.rest.issues.create({
-              owner,
-              repo,
-              title,
-              body: `The monthly portfolio health check failed. See the [workflow run](${runUrl}).`,
-            });
+              if (!issues.pageInfo.hasNextPage) break;
+              if (!issues.pageInfo.endCursor || issues.pageInfo.endCursor === after) {
+                throw new Error("Invalid Linear pagination cursor");
+              }
+              after = issues.pageInfo.endCursor;
+            } while (true);
+
+            const { issueCreate } = await linear(
+              `mutation ($input: IssueCreateInput!) {
+                issueCreate(input: $input) { success }
+              }`,
+              {
+                input: {
+                  teamId,
+                  title,
+                  description: `The monthly portfolio health check failed. See the [workflow run](${process.env.RUN_URL}).`,
+                },
+              },
+            );
+            if (!issueCreate.success) throw new Error("Linear issue creation failed");
+            console.log("Created a Linear issue.");
+          }
+
+          main().catch(error => {
+            console.error(error.message);
+            process.exitCode = 1;
+          });
+          NODE
