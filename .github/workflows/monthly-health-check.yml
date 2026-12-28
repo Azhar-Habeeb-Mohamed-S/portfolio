@@ -58,7 +58,25 @@ jobs:
         uses: lycheeverse/lychee-action@v2
         with:
           # https://azhars.works will replace the Vercel URL later.
-          args: --accept 200..=299,403 --no-progress https://portfolio-mu-five-g7pjgnktnh.vercel.app './**/*.html'
+          args: --accept 200..=299,403 --no-progress --exclude '^https?://(www\.)?(instagram|linkedin)\.com([/:?#]|$)' https://portfolio-mu-five-g7pjgnktnh.vercel.app './**/*.html'
+
+      - name: Check Instagram links
+        if: always()
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # Instagram may rate-limit automated requests; a 429 does not verify the link.
+          args: --accept 200..=299,403,429 --no-progress --exclude '.*' --include '^https?://(www\.)?instagram\.com([/:?#]|$)' https://portfolio-mu-five-g7pjgnktnh.vercel.app './**/*.html'
+          failIfEmpty: false
+          output: lychee/instagram.md
+
+      - name: Check LinkedIn links
+        if: always()
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # LinkedIn may block automated requests with 999; this does not verify the link.
+          args: --accept 200..=299,403,999 --no-progress --exclude '.*' --include '^https?://(www\.)?linkedin\.com([/:?#]|$)' https://portfolio-mu-five-g7pjgnktnh.vercel.app './**/*.html'
+          failIfEmpty: false
+          output: lychee/linkedin.md
 
       - name: Check spelling
         if: always()
