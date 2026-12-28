@@ -144,7 +144,7 @@ function boot(options = {}) {
   const fetchStub = async (url, init) => {
     fetchCalls.push({ url, init });
     if (fetchOverride) return fetchOverride(url, init);
-    if (url.includes("api.open-meteo.com")) {
+    if (new URL(url).hostname === "api.open-meteo.com") {
       if (weatherError) throw new Error("Network unavailable");
       if (!weatherOk) return { ok: false, status: 503 };
       return { ok: true, status: 200, json: async () => weatherData };
@@ -355,7 +355,10 @@ test("weather refreshes every 15 minutes", async () => {
   weatherTimer.fn();
   await flush();
 
-  assert.equal(b.fetchCalls.filter((call) => call.url.includes("api.open-meteo.com")).length, 2);
+  assert.equal(
+    b.fetchCalls.filter((call) => new URL(call.url).hostname === "api.open-meteo.com").length,
+    2,
+  );
 });
 
 /* ------------------------------------------------------------------ */

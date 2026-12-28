@@ -5,7 +5,7 @@
  * Like button safety check. Exits with code 1 when the button is broken.
  *
  *   node scripts/check-likes.js dist         a built folder (runs on every Vercel build)
- *   node scripts/check-likes.js https://...  the live site, plus Supabase (runs daily)
+ *   node scripts/check-likes.js https://...  the live site, plus Supabase (runs monthly)
  *
  * It loads the real script.js against a stubbed page, clicks the heart and
  * checks the requests it makes. It never changes the real like count.
@@ -59,7 +59,7 @@ const withFallback = (known) =>
   new Proxy(known, { get: (object, key) => (key in object ? object[key] : anything) });
 
 function checkPage(html) {
-  const page = html.replace(/<!--[\s\S]*?-->/g, "");
+  const page = html.replace(/<!--[\s\S]*?-->/g, " ");
   const button = page.match(
     /<button\b[^>]*class="[^"]*\blike-button(?![\w-])[^"]*"[^>]*>([\s\S]*?)<\/button>/i,
   );
