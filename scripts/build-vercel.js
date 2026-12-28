@@ -28,7 +28,7 @@ const embedScript =
   /\s*<script\s+src="https:\/\/unpkg\.com\/@elevenlabs\/convai-widget-embed"\s+async><\/script>/i;
 const widgetElement = /\s*<elevenlabs-convai\b[^>]*>\s*<\/elevenlabs-convai>/i;
 
-html = html.replace(embedScript, "").replace(widgetElement, "");
+html = html.replace(embedScript, " ").replace(widgetElement, " ");
 if (!/<script\s+src="elevenlabs-loader\.js"\s+defer><\/script>/i.test(html)) {
   html = html.replace("</body>", '  <script src="elevenlabs-loader.js" defer></script>\n  </body>');
 }
