@@ -1,0 +1,72 @@
+name: Monthly health check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 28-31 * *"
+
+permissions:
+  contents: read
+
+jobs:
+  check-date:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      run-checks: ${{ steps.date.outputs.run-checks }}
+    steps:
+      - name: Check whether to run
+        id: date
+        if: always()
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$(date -d tomorrow +%d)" == "01" ]]; then
+            echo "run-checks=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run-checks=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  health-check:
+    needs: check-date
+    if: ${{ needs.check-date.outputs.run-checks == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        if: always()
+        uses: actions/checkout@v4
+
+      - name: Check index and file sizes
+        if: always()
+        run: |
+          status=0
+          if [[ ! -s index.html ]]; then
+            echo "::error::index.html is missing or empty"
+            status=1
+          fi
+          oversized=$(find . -name .git -prune -o -type f -size +5000000c -print)
+          if [[ -n "$oversized" ]]; then
+            echo "::error::Files over 5 MB found:"
+            printf '%s\n' "$oversized"
+            status=1
+          fi
+          exit "$status"
+
+      - name: Check links and media
+        if: always()
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # https://azhars.works will replace https://vercel.app later.
+          args: --accept 200..=299,403 --no-progress https://vercel.app './**/*.html'
+
+      - name: Check spelling
+        if: always()
+        uses: streetsidesoftware/cspell-action@v10.0.0
+        with:
+          incremental_files_only: "false"
+          files: "**/*.{html,md}"
+
+      - name: Validate HTML
+        if: always()
+        run: npx --yes html-validate "**/*.html"
