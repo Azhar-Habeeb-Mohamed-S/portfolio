@@ -76,8 +76,26 @@ weekly schedule.
 The JavaScript tests boot the real scripts in a `vm` context with small DOM/fetch
 stubs. They cover the clock (including the no-`Intl` fallback), scroll rules, the like
 button (success, unlike, exact rollback, zero clamp, local-only, corrupt
-storage), pagehide/pageshow lifecycle, and the ElevenLabs widget/footer link's
-desktop-only visibility. Python tests check the info-section list structure.
+storage), pagehide/pageshow lifecycle, the audience cohorts, analytics events
+and ElevenLabs widget visibility. Python tests check the info-section list structure.
+
+---
+
+## Analytics
+
+`elevenlabs-loader.js` assigns each page load an `audience_cohort`
+(`hk_desktop_1199_plus`: Hong Kong and a browser window at least 1199px wide, otherwise
+`mobile_or_non_hk`). Only the first cohort gets the ElevenLabs widget.
+
+Amplitude runs with default autocapture and Session Replay (`sampleRate: 1`).
+Custom events: `portfolio_viewed`, `email_clicked` (`method`: `mailto` or
+`copy`), `widget_opened` and `meeting_booked`.
+
+- Set `NEXT_PUBLIC_AMPLITUDE_API_KEY` in the Vercel project settings, and in
+  `.env.local` for `vercel dev`. The eligibility API passes it to the browser,
+  including on GitHub Pages. Without it, nothing is tracked.
+- `meeting_booked` requires a client tool named `meeting_booked` on the
+  ElevenLabs agent, with instructions to call it only after a booking succeeds.
 
 ---
 

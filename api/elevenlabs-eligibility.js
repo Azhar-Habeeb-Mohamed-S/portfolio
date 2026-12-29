@@ -7,5 +7,7 @@ module.exports = (request, response) => {
   if (request.headers.origin === "https://azhar-habeeb-mohamed-s.github.io") {
     response.setHeader("Access-Control-Allow-Origin", request.headers.origin);
   }
-  response.status(200).json({ eligible });
+  // Browser analytics keys are public; this keeps it configurable and out of git.
+  const amplitudeApiKey = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY;
+  response.status(200).json({ eligible, ...(amplitudeApiKey && { amplitudeApiKey }) });
 };
