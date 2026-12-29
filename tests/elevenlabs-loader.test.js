@@ -48,6 +48,7 @@ async function boot({
   const initArgs = [];
   const plugins = [];
   const logs = [];
+  const flushes = [];
   let replayOptions;
 
   const amplitude = {
@@ -63,6 +64,7 @@ async function boot({
       }
     },
     identify: (identify) => Object.assign(identified, identify),
+    flush: () => flushes.push(events.length),
     track: (name, properties) => {
       events.push([name, properties]);
       return { promise: Promise.resolve(trackResult) };
@@ -73,6 +75,7 @@ async function boot({
     "#email-link": emailLink,
   };
   let observe;
+  const documentListeners = {};
   const panel = { open: false };
 
   vm.runInNewContext(LOADER, {
@@ -89,6 +92,9 @@ async function boot({
       },
     },
     document: {
+      addEventListener: (type, listener, capture) => {
+        documentListeners[type] = { listener, capture };
+      },
       querySelector: (selector) => selectors[selector] ?? null,
       createElement: (tagName) =>
         element({ tagName, shadowRoot: { querySelector: () => (panel.open ? {} : null) } }),
@@ -123,6 +129,14 @@ async function boot({
     initArgs,
     plugins,
     logs,
+    flushes,
+    documentListeners,
+    // The widget's event passes the document (capture) before reaching the widget.
+    startCall: (config) => {
+      const event = { detail: { config } };
+      documentListeners["elevenlabs-convai:call"].listener(event);
+      widgets[0]?.listeners["elevenlabs-convai:call"](event);
+    },
     replayOptions: () => replayOptions,
     setPanel: (open) => {
       panel.open = open;
@@ -185,11 +199,13 @@ test("tracks each widget opening once and completed bookings", async () => {
   app.setPanel(true);
   app.setPanel(true);
   const config = {};
-  widget.listeners["elevenlabs-convai:call"]({ detail: { config } });
+  app.startCall(config);
   await flush();
   assert.deepEqual(names(), ["widget_opened"]);
 
-  config.clientTools.meeting_booked();
+  assert.equal(await config.clientTools.meeting_booked(), "ok");
+  await flush();
+  assert.equal(app.flushes.length, 1);
   app.setPanel(false);
   app.setPanel(true);
   await flush();
@@ -202,7 +218,7 @@ test("tracks each widget opening once and completed bookings", async () => {
 test("warns when Amplitude is unavailable at booking", async () => {
   const app = await boot({ apiKey: "" });
   const config = {};
-  app.widgets[0].listeners["elevenlabs-convai:call"]({ detail: { config } });
+  app.startCall(config);
   config.clientTools.meeting_booked();
   await flush();
   assert.ok(app.logs.some(([level, message]) => level === "warn" && message.includes("API key")));
@@ -214,7 +230,8 @@ test("warns when Amplitude is unavailable at booking", async () => {
 test("warns when Amplitude rejects the booking event", async () => {
   const app = await boot({ trackResult: { code: 400, message: "Invalid event" } });
   const config = { clientTools: { another_tool: () => "ok" } };
-  app.widgets[0].listeners["elevenlabs-convai:call"]({ detail: { config } });
+  assert.equal(app.documentListeners["elevenlabs-convai:call"].capture, true);
+  app.startCall(config);
   assert.equal(config.clientTools.another_tool(), "ok");
   config.clientTools.meeting_booked();
   await flush();
