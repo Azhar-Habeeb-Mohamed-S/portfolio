@@ -10,14 +10,14 @@ A one-page personal portfolio, rebuilt as a **1:1 static copy** of
 
 ## 1. Stack — no framework; dev tooling only
 
-| Question       | Answer                                                                                                                                                                                         |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework?     | **None.** No React, Vue, Svelte, Next, Astro, Tailwind, jQuery, etc.                                                                                                                           |
-| Build tool?    | **None for the site.** npm is used only for local lint/format/test tooling (ESLint, Stylelint, html-validate, Prettier). No bundler, no compile step; none of it ships to the browser.         |
-| What is it?    | Three hand-written files — `index.html`, `styles.css`, `script.js` — plus font and image assets.                                                                                               |
-| Dependencies   | One optional external script: the ElevenLabs conversational-agent embed (`unpkg.com/@elevenlabs/convai-widget-embed`). The page works without it; only the “Talk to an agent” pill disappears. |
-| Hosting        | Vercel is primary; GitHub Pages is a limited, branch-published secondary site.                                                                                                                 |
-| How to publish | Pushing `main` can publish both sites; verify the deployed commit and CI status.                                                                                                               |
+| Question       | Answer                                                                                                                                                                                 |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework?     | **None.** No React, Vue, Svelte, Next, Astro, Tailwind, jQuery, etc.                                                                                                                   |
+| Build tool?    | **None for the site.** npm is used only for local lint/format/test tooling (ESLint, Stylelint, html-validate, Prettier). No bundler, no compile step; none of it ships to the browser. |
+| What is it?    | Three hand-written files — `index.html`, `styles.css`, `script.js` — plus font and image assets.                                                                                       |
+| Dependencies   | Optional external scripts: the ElevenLabs widget embed, Amplitude Analytics and Session Replay (see README “Analytics”). The page works without them.                                  |
+| Hosting        | Vercel is primary; GitHub Pages is a limited, branch-published secondary site.                                                                                                         |
+| How to publish | Pushing `main` can publish both sites; verify the deployed commit and CI status.                                                                                                       |
 
 You can open `index.html` directly from disk, or serve the folder with any static
 file server. The Vercel-only handlers are in `api/`; the production database
