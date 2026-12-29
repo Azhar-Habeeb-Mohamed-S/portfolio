@@ -31,7 +31,13 @@ function element(extra = {}) {
   };
 }
 
-async function boot({ width = 1440, eligible = true, origin = "https://portfolio.example" } = {}) {
+async function boot({
+  width = 1440,
+  eligible = true,
+  origin = "https://portfolio.example",
+  apiKey = "test-key",
+  trackResult = { code: 200 },
+} = {}) {
   const footerLink = element();
   const emailLink = element();
   const scripts = [];
@@ -41,11 +47,15 @@ async function boot({ width = 1440, eligible = true, origin = "https://portfolio
   const identified = {};
   const initArgs = [];
   const plugins = [];
+  const logs = [];
   let replayOptions;
 
   const amplitude = {
     add: (plugin) => plugins.push(plugin),
-    init: (...args) => initArgs.push(args),
+    init: (...args) => {
+      initArgs.push(args);
+      return { promise: Promise.resolve() };
+    },
     Identify: class {
       set(key, value) {
         this[key] = value;
@@ -53,7 +63,10 @@ async function boot({ width = 1440, eligible = true, origin = "https://portfolio
       }
     },
     identify: (identify) => Object.assign(identified, identify),
-    track: (name, properties) => events.push([name, properties]),
+    track: (name, properties) => {
+      events.push([name, properties]);
+      return { promise: Promise.resolve(trackResult) };
+    },
   };
   const selectors = {
     "#elevenlabs-footer-link": footerLink,
@@ -87,9 +100,14 @@ async function boot({ width = 1440, eligible = true, origin = "https://portfolio
       },
       body: { appendChild: (widget) => widgets.push(widget) },
     },
+    console: {
+      info: (...args) => logs.push(["info", ...args]),
+      warn: (...args) => logs.push(["warn", ...args]),
+      error: (...args) => logs.push(["error", ...args]),
+    },
     fetch: async (url) => {
       requests.push(url);
-      return { ok: true, json: async () => ({ eligible, amplitudeApiKey: "test-key" }) };
+      return { ok: true, json: async () => ({ eligible, amplitudeApiKey: apiKey }) };
     },
   });
   await flush();
@@ -104,6 +122,7 @@ async function boot({ width = 1440, eligible = true, origin = "https://portfolio
     identified,
     initArgs,
     plugins,
+    logs,
     replayOptions: () => replayOptions,
     setPanel: (open) => {
       panel.open = open;
@@ -175,4 +194,29 @@ test("tracks each widget opening once and completed bookings", async () => {
   app.setPanel(true);
   await flush();
   assert.deepEqual(names(), ["widget_opened", "meeting_booked", "widget_opened"]);
+  const booking = app.events.find(([name]) => name === "meeting_booked");
+  assert.equal(booking[1].audience_cohort, "hk_desktop_1199_plus");
+  assert.ok(app.logs.some(([level, message]) => level === "info" && message.includes("fired")));
+});
+
+test("warns when Amplitude is unavailable at booking", async () => {
+  const app = await boot({ apiKey: "" });
+  const config = {};
+  app.widgets[0].listeners["elevenlabs-convai:call"]({ detail: { config } });
+  config.clientTools.meeting_booked();
+  await flush();
+  assert.ok(app.logs.some(([level, message]) => level === "warn" && message.includes("API key")));
+  assert.ok(
+    app.logs.some(([level, message]) => level === "warn" && message.includes("meeting_booked")),
+  );
+});
+
+test("warns when Amplitude rejects the booking event", async () => {
+  const app = await boot({ trackResult: { code: 400, message: "Invalid event" } });
+  const config = { clientTools: { another_tool: () => "ok" } };
+  app.widgets[0].listeners["elevenlabs-convai:call"]({ detail: { config } });
+  assert.equal(config.clientTools.another_tool(), "ok");
+  config.clientTools.meeting_booked();
+  await flush();
+  assert.ok(app.logs.some(([level, message]) => level === "warn" && message.includes("rejected")));
 });

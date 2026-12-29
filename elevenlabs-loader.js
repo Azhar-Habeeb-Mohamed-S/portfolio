@@ -28,34 +28,52 @@
 
   // The endpoint reads Vercel's x-vercel-ip-country header and the Amplitude key.
   const visitor = fetch(eligibilityEndpoint, { headers: { Accept: "application/json" } })
-    .then((response) => (response.ok ? response.json() : {}))
-    .catch(() => ({}))
+    .then((response) => {
+      if (!response.ok)
+        throw new Error(`Visitor configuration request failed (${response.status})`);
+      return response.json();
+    })
+    .catch((error) => {
+      console.warn("Could not load visitor configuration:", error);
+      return {};
+    })
     .then((data) => ({
       cohort: data?.eligible === true && windowWidth >= 1199 ? DESKTOP_COHORT : OTHER_COHORT,
       apiKey: data?.amplitudeApiKey,
     }));
 
-  const analytics = visitor.then(async ({ cohort, apiKey }) => {
-    if (!apiKey) return null;
-    const [loaded, replayLoaded] = await Promise.all(AMPLITUDE_SCRIPTS.map(loadScript));
-    const amplitude = window.amplitude;
-    if (!loaded || !amplitude) return null;
+  const analytics = visitor
+    .then(async ({ cohort, apiKey }) => {
+      if (!apiKey) {
+        console.warn("Amplitude tracking unavailable: API key missing.");
+        return null;
+      }
+      const [loaded, replayLoaded] = await Promise.all(AMPLITUDE_SCRIPTS.map(loadScript));
+      const amplitude = window.amplitude;
+      if (!loaded || !amplitude) {
+        console.warn("Amplitude tracking unavailable: SDK failed to load.");
+        return null;
+      }
 
-    amplitude.add({
-      name: "audience-cohort",
-      type: "enrichment",
-      execute: async (event) => {
-        event.event_properties = { ...event.event_properties, audience_cohort: cohort };
-        return event;
-      },
+      amplitude.add({
+        name: "audience-cohort",
+        type: "enrichment",
+        execute: async (event) => {
+          event.event_properties = { ...event.event_properties, audience_cohort: cohort };
+          return event;
+        },
+      });
+      if (replayLoaded && window.sessionReplay) {
+        amplitude.add(window.sessionReplay.plugin({ sampleRate: 1 }));
+      }
+      await amplitude.init(apiKey).promise;
+      amplitude.identify(new amplitude.Identify().set("audience_cohort", cohort));
+      return amplitude;
+    })
+    .catch((error) => {
+      console.error("Amplitude initialization failed:", error);
+      return null;
     });
-    if (replayLoaded && window.sessionReplay) {
-      amplitude.add(window.sessionReplay.plugin({ sampleRate: 1 }));
-    }
-    amplitude.init(apiKey);
-    amplitude.identify(new amplitude.Identify().set("audience_cohort", cohort));
-    return amplitude;
-  });
 
   // Calls made before Amplitude is ready are delivered, in order, once it is.
   const track = (name, properties) => {
@@ -67,7 +85,7 @@
   emailLink?.addEventListener("click", () => track("email_clicked", { method: "mailto" }));
 
   /* The widget has no "opened" or "booked" events of its own. */
-  const trackWidget = (widget) => {
+  const trackWidget = (widget, cohort) => {
     let interacted = false;
     let open = false;
     let observer;
@@ -99,7 +117,21 @@
       config.clientTools = {
         ...config.clientTools,
         meeting_booked: () => {
-          track("meeting_booked");
+          console.info("ElevenLabs meeting_booked client tool fired.");
+          analytics
+            .then((amplitude) => {
+              if (!amplitude) {
+                console.warn("Could not track meeting_booked: Amplitude is unavailable.");
+                return;
+              }
+              return amplitude.track("meeting_booked", { audience_cohort: cohort }).promise;
+            })
+            .then((result) => {
+              if (result && (result.code < 200 || result.code >= 300)) {
+                console.warn("Amplitude rejected meeting_booked:", result.code, result.message);
+              }
+            })
+            .catch((error) => console.error("Could not track meeting_booked:", error));
           return "Booking recorded";
         },
       };
@@ -115,7 +147,7 @@
     const widget = document.createElement("elevenlabs-convai");
     widget.setAttribute("agent-id", "agent_2201m27khgcjea59k46vr5ty0dq4");
     widget.setAttribute("aria-label", "Talk to an agent");
-    trackWidget(widget);
+    trackWidget(widget, cohort);
     document.body.appendChild(widget);
   });
 })();
