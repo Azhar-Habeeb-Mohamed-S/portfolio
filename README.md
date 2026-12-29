@@ -88,8 +88,8 @@ and ElevenLabs widget visibility. Python tests check the info-section list struc
 `mobile_or_non_hk`). Only the first cohort gets the ElevenLabs widget.
 
 Amplitude runs with default autocapture and Session Replay (`sampleRate: 1`).
-Custom events: `portfolio_viewed`, `email_clicked` (`method`: `mailto` or
-`copy`), `widget_opened` and `meeting_booked`.
+Custom events: `portfolio_viewed`, `email_clicked` (`method`: `mailto`),
+`widget_opened` and `meeting_booked`.
 
 - Set `NEXT_PUBLIC_AMPLITUDE_API_KEY` in the Vercel project settings, and in
   `.env.local` for `vercel dev`. The eligibility API passes it to the browser,

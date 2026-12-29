@@ -9,8 +9,6 @@
 
   const footerLink = document.querySelector("#elevenlabs-footer-link");
   const emailLink = document.querySelector("#email-link");
-  const copyButton = document.querySelector("#email-copy");
-  const invite = document.querySelector("#email-invite");
   const eligibilityEndpoint =
     window.location.origin === "https://azhar-habeeb-mohamed-s.github.io"
       ? "https://portfolio-mu-five-g7pjgnktnh.vercel.app/api/elevenlabs-eligibility"
@@ -67,17 +65,6 @@
   track("portfolio_viewed");
 
   emailLink?.addEventListener("click", () => track("email_clicked", { method: "mailto" }));
-  copyButton?.addEventListener("click", async () => {
-    track("email_clicked", { method: "copy" });
-    try {
-      const address = emailLink.getAttribute("href").replace("mailto:", "");
-      await window.navigator.clipboard.writeText(address);
-      copyButton.textContent = "Copied";
-    } catch {
-      copyButton.textContent = "Copy failed";
-    }
-    setTimeout(() => (copyButton.textContent = "Copy email"), 2000);
-  });
 
   /* The widget has no "opened" or "booked" events of its own. */
   const trackWidget = (widget) => {
@@ -121,7 +108,6 @@
 
   visitor.then(async ({ cohort }) => {
     const desktop = cohort === DESKTOP_COHORT;
-    if (invite) invite.hidden = desktop;
     if (footerLink) footerLink.hidden = !desktop;
     if (!desktop) return;
     if (!(await loadScript("https://unpkg.com/@elevenlabs/convai-widget-embed"))) return;

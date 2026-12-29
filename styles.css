@@ -1217,27 +1217,6 @@ a.link:hover {
   display: none;
 }
 
-.contact {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-4) var(--space-8);
-  white-space: normal;
-}
-
-.contact__copy {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--copy);
-  font: inherit;
-  cursor: pointer;
-}
-
-.contact__copy:hover {
-  color: var(--label);
-}
-
 /* Heart + counter. Plain text button, no pill or border, like the original. */
 .like-button {
   display: inline-flex;

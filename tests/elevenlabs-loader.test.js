@@ -33,13 +33,10 @@ function element(extra = {}) {
 
 async function boot({ width = 1440, eligible = true, origin = "https://portfolio.example" } = {}) {
   const footerLink = element();
-  const invite = element();
-  const emailLink = element({ attributes: { href: "mailto:me@example.com" } });
-  const copyButton = element();
+  const emailLink = element();
   const scripts = [];
   const widgets = [];
   const requests = [];
-  const copied = [];
   const events = [];
   const identified = {};
   const initArgs = [];
@@ -61,8 +58,6 @@ async function boot({ width = 1440, eligible = true, origin = "https://portfolio
   const selectors = {
     "#elevenlabs-footer-link": footerLink,
     "#email-link": emailLink,
-    "#email-copy": copyButton,
-    "#email-invite": invite,
   };
   let observe;
   const panel = { open: false };
@@ -73,7 +68,6 @@ async function boot({ width = 1440, eligible = true, origin = "https://portfolio
       location: { origin },
       amplitude,
       sessionReplay: { plugin: (options) => ((replayOptions = options), { name: "replay" }) },
-      navigator: { clipboard: { writeText: async (text) => copied.push(text) } },
       MutationObserver: class {
         constructor(callback) {
           observe = callback;
@@ -93,7 +87,6 @@ async function boot({ width = 1440, eligible = true, origin = "https://portfolio
       },
       body: { appendChild: (widget) => widgets.push(widget) },
     },
-    setTimeout: () => {},
     fetch: async (url) => {
       requests.push(url);
       return { ok: true, json: async () => ({ eligible, amplitudeApiKey: "test-key" }) };
@@ -103,13 +96,10 @@ async function boot({ width = 1440, eligible = true, origin = "https://portfolio
 
   return {
     footerLink,
-    invite,
     emailLink,
-    copyButton,
     scripts,
     widgets,
     requests,
-    copied,
     events,
     identified,
     initArgs,
@@ -133,20 +123,18 @@ test("Pages uses the Vercel eligibility endpoint", async () => {
   assert.deepEqual(primary.requests, ["/api/elevenlabs-eligibility"]);
 });
 
-test("HK windows of 1199px or wider get the widget and no invitation", async () => {
+test("HK windows of 1199px or wider get the widget", async () => {
   const app = await boot({ width: 1199 });
   assert.equal(app.widgets.length, 1);
   assert.equal(app.footerLink.hidden, false);
-  assert.equal(app.invite.hidden, true);
   assert.equal(app.identified.audience_cohort, "hk_desktop_1199_plus");
 });
 
-test("narrow or non-HK visitors get the invitation and no widget", async () => {
+test("narrow or non-HK visitors get no widget", async () => {
   for (const visitor of [{ width: 1198 }, { eligible: false }]) {
     const app = await boot(visitor);
     assert.equal(widgetLoaded(app), false);
     assert.equal(app.footerLink.hidden, true);
-    assert.equal(app.invite.hidden, false);
     assert.equal(app.identified.audience_cohort, "mobile_or_non_hk");
   }
 });
@@ -159,17 +147,14 @@ test("initialises Amplitude with replay, default autocapture and the cohort", as
   assert.equal(event.event_properties.audience_cohort, "mobile_or_non_hk");
 });
 
-test("tracks page views and both email methods", async () => {
+test("tracks page views and email clicks", async () => {
   const app = await boot();
   app.emailLink.listeners.click();
-  await app.copyButton.listeners.click();
   await flush();
   assert.deepEqual(JSON.parse(JSON.stringify(app.events)), [
     ["portfolio_viewed", null],
     ["email_clicked", { method: "mailto" }],
-    ["email_clicked", { method: "copy" }],
   ]);
-  assert.deepEqual(app.copied, ["me@example.com"]);
 });
 
 test("tracks each widget opening once and completed bookings", async () => {
