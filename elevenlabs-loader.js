@@ -84,8 +84,45 @@
 
   emailLink?.addEventListener("click", () => track("email_clicked", { method: "mailto" }));
 
-  /* The widget has no "opened" or "booked" events of its own. */
-  const trackWidget = (widget, cohort) => {
+  const trackBooking = async () => {
+    const amplitude = await analytics;
+    if (!amplitude) {
+      console.warn("Could not track meeting_booked: Amplitude is unavailable.");
+      return;
+    }
+    const sent = amplitude.track("meeting_booked", { audience_cohort: DESKTOP_COHORT });
+    // Send now, in case the visitor leaves the page straight after booking.
+    amplitude.flush();
+    const result = await sent.promise;
+    if (result.code >= 200 && result.code < 300) {
+      console.info("Amplitude accepted meeting_booked.");
+    } else {
+      console.warn("Amplitude rejected meeting_booked:", result.code, result.message);
+    }
+  };
+
+  // Registered on the document before the widget script loads, so no call is missed.
+  // The agent needs a client tool with exactly this name: "meeting_booked".
+  document.addEventListener(
+    "elevenlabs-convai:call",
+    (event) => {
+      const config = event.detail.config;
+      config.clientTools = {
+        ...config.clientTools,
+        meeting_booked: async () => {
+          console.info("ElevenLabs meeting_booked client tool fired.");
+          // Not awaited: the agent should not wait on analytics.
+          trackBooking().catch((error) => console.error("Could not track meeting_booked:", error));
+          return "ok";
+        },
+      };
+      console.info("ElevenLabs meeting_booked client tool registered.");
+    },
+    true,
+  );
+
+  /* The widget has no "opened" event of its own. */
+  const trackWidget = (widget) => {
     let interacted = false;
     let open = false;
     let observer;
@@ -108,34 +145,8 @@
 
     widget.addEventListener("pointerdown", onInteraction, true);
     widget.addEventListener("keydown", onInteraction, true);
-    widget.addEventListener("elevenlabs-convai:call", (event) => {
-      // Voice-only layouts start a call without opening a panel.
-      markOpen();
-      // Needs a client tool named "meeting_booked" on the ElevenLabs agent,
-      // called by the agent after the booking tool succeeds.
-      const config = event.detail.config;
-      config.clientTools = {
-        ...config.clientTools,
-        meeting_booked: () => {
-          console.info("ElevenLabs meeting_booked client tool fired.");
-          analytics
-            .then((amplitude) => {
-              if (!amplitude) {
-                console.warn("Could not track meeting_booked: Amplitude is unavailable.");
-                return;
-              }
-              return amplitude.track("meeting_booked", { audience_cohort: cohort }).promise;
-            })
-            .then((result) => {
-              if (result && (result.code < 200 || result.code >= 300)) {
-                console.warn("Amplitude rejected meeting_booked:", result.code, result.message);
-              }
-            })
-            .catch((error) => console.error("Could not track meeting_booked:", error));
-          return "Booking recorded";
-        },
-      };
-    });
+    // Voice-only layouts start a call without opening a panel.
+    widget.addEventListener("elevenlabs-convai:call", markOpen);
   };
 
   visitor.then(async ({ cohort }) => {
@@ -147,7 +158,7 @@
     const widget = document.createElement("elevenlabs-convai");
     widget.setAttribute("agent-id", "agent_2201m27khgcjea59k46vr5ty0dq4");
     widget.setAttribute("aria-label", "Talk to an agent");
-    trackWidget(widget, cohort);
+    trackWidget(widget);
     document.body.appendChild(widget);
   });
 })();

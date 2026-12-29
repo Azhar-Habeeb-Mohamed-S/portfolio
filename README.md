@@ -96,9 +96,10 @@ Custom events: `portfolio_viewed`, `email_clicked` (`method`: `mailto`),
   including on GitHub Pages. Without it, nothing is tracked.
 - `meeting_booked` requires a client tool named `meeting_booked` on the
   ElevenLabs agent, with instructions to call it only after a booking succeeds.
-  The browser console logs when the tool runs and reports unavailable
-  Amplitude tracking or a rejected event; the tool call alone does not confirm
-  delivery to Amplitude.
+  It runs only in a conversation started from the website widget, so test on the
+  live site, not from the ElevenLabs dashboard.
+  The browser console logs when the tool is registered and runs, and whether
+  Amplitude accepted the event.
 
 ---
 
