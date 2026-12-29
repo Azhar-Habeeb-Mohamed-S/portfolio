@@ -69,7 +69,7 @@ async function boot({ width = 1440, eligible = true, origin = "https://portfolio
 
   vm.runInNewContext(LOADER, {
     window: {
-      screen: { width },
+      innerWidth: width,
       location: { origin },
       amplitude,
       sessionReplay: { plugin: (options) => ((replayOptions = options), { name: "replay" }) },
@@ -133,7 +133,7 @@ test("Pages uses the Vercel eligibility endpoint", async () => {
   assert.deepEqual(primary.requests, ["/api/elevenlabs-eligibility"]);
 });
 
-test("HK screens of 1199px or wider get the widget and no invitation", async () => {
+test("HK windows of 1199px or wider get the widget and no invitation", async () => {
   const app = await boot({ width: 1199 });
   assert.equal(app.widgets.length, 1);
   assert.equal(app.footerLink.hidden, false);

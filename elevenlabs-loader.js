@@ -26,14 +26,14 @@
       document.head.appendChild(script);
     });
 
-  const screenWidth = window.screen.width;
+  const windowWidth = window.innerWidth;
 
   // The endpoint reads Vercel's x-vercel-ip-country header and the Amplitude key.
   const visitor = fetch(eligibilityEndpoint, { headers: { Accept: "application/json" } })
     .then((response) => (response.ok ? response.json() : {}))
     .catch(() => ({}))
     .then((data) => ({
-      cohort: data?.eligible === true && screenWidth >= 1199 ? DESKTOP_COHORT : OTHER_COHORT,
+      cohort: data?.eligible === true && windowWidth >= 1199 ? DESKTOP_COHORT : OTHER_COHORT,
       apiKey: data?.amplitudeApiKey,
     }));
 

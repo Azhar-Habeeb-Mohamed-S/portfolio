@@ -84,7 +84,7 @@ and ElevenLabs widget visibility. Python tests check the info-section list struc
 ## Analytics
 
 `elevenlabs-loader.js` assigns each page load an `audience_cohort`
-(`hk_desktop_1199_plus`: Hong Kong and a screen at least 1199px wide, otherwise
+(`hk_desktop_1199_plus`: Hong Kong and a browser window at least 1199px wide, otherwise
 `mobile_or_non_hk`). Only the first cohort gets the ElevenLabs widget.
 
 Amplitude runs with default autocapture and Session Replay (`sampleRate: 1`).
